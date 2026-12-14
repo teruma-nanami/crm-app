@@ -4,6 +4,7 @@ namespace App\Http\Resources\Contact;
 
 use App\Http\Resources\Activity\IndexActivityResource;
 use App\Http\Resources\Concerns\WithAbilities;
+use App\Http\Resources\Deal\IndexDealResource;
 use App\Models\Contact;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -13,7 +14,7 @@ class ShowContactResource extends JsonResource
     use WithAbilities;
 
     /**
-     * 関連する商談は、商談の表を作る Issue（#9）で追加する。活動メモは直近の分だけ載せる。
+     * 関連する商談・活動メモは、直近の分だけ載せる。
      *
      * @return array<string, mixed>
      */
@@ -42,6 +43,9 @@ class ShowContactResource extends JsonResource
             'archived_at' => $contact->archived_at?->toIso8601String(),
             'lock_version' => $contact->lock_version,
             'updated_at' => $contact->updated_at->toIso8601String(),
+            'deals' => $contact->relationLoaded('deals')
+                ? IndexDealResource::collection($contact->deals)->resolve($request)
+                : [],
             'activities' => $contact->relationLoaded('activities')
                 ? IndexActivityResource::collection($contact->activities)->resolve($request)
                 : [],

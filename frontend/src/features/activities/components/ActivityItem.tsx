@@ -83,6 +83,14 @@ export function ActivityItem({ activity }: ActivityItemProps) {
             {activity.contact.name}
           </Link>
         )}
+        {activity.deal !== null && (
+          <Link
+            href={`/deals/${encodeURIComponent(activity.deal.id)}`}
+            className="text-sm font-medium text-primary-600 hover:text-primary-700"
+          >
+            商談：{activity.deal.name}
+          </Link>
+        )}
       </div>
       <p className="text-sm break-words whitespace-pre-wrap">
         {activity.content}

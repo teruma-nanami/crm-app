@@ -12,6 +12,7 @@ import {
   COMPANY_TABS,
   DEFAULT_COMPANY_TAB,
 } from "@/features/companies/constants";
+import { DealsTab } from "@/features/deals/components/DealsTab";
 import { ContactsTab } from "@/features/contacts/components/ContactsTab";
 import { ApiError } from "@/lib/errors";
 import { formatDateTime } from "@/utils/formatDateTime";
@@ -79,7 +80,7 @@ async function CompanyContent({ params, searchParams }: CompanyPageProps) {
     );
   }
 
-  // 担当者・活動メモ以外のタブは、各機能の Issue が中身を作るまで0件の表示になる
+  // 担当者・商談・活動メモ以外のタブは、各機能の Issue が中身を作るまで0件の表示になる
   let tabContent: ReactNode;
   if (activeTab === "contacts") {
     tabContent = (
@@ -88,6 +89,16 @@ async function CompanyContent({ params, searchParams }: CompanyPageProps) {
           companyId={company.id}
           basePath={basePath}
           includeArchived={query.params.include_archived === "1"}
+          page={query.page}
+        />
+      </Suspense>
+    );
+  } else if (activeTab === "deals") {
+    tabContent = (
+      <Suspense fallback={<ListSkeleton />}>
+        <DealsTab
+          companyId={company.id}
+          basePath={basePath}
           page={query.page}
         />
       </Suspense>

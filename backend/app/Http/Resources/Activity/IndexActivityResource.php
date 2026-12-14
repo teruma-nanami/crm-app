@@ -36,6 +36,10 @@ class IndexActivityResource extends JsonResource
                 'id' => $activity->contact->id,
                 'name' => $activity->contact->name,
             ],
+            'deal' => $activity->deal === null ? null : [
+                'id' => $activity->deal->id,
+                'name' => $activity->deal->name,
+            ],
             'lock_version' => $activity->lock_version,
             'can' => $this->abilities($activity, ['update', 'delete']),
         ];

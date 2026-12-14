@@ -1,4 +1,5 @@
 import type { ActivityRow } from "@/features/activities/types";
+import type { DealRow } from "@/features/deals/types";
 
 /** `GET /api/companies/{id}/contacts` の1行 */
 export type ContactRow = {
@@ -25,6 +26,8 @@ export type ContactDetail = {
   archived_at: string | null;
   lock_version: number;
   updated_at: string;
+  /** 関連する商談（詳細だけに入る） */
+  deals: DealRow[];
   /** 直近の活動メモ（詳細だけに入る） */
   activities: ActivityRow[];
   can: {

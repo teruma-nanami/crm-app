@@ -35,7 +35,7 @@ type ActivityFormProps = {
 };
 
 /** 入力欄の近くに出せる項目（これ以外のキーのエラーは、フォームの上に出す） */
-const FIELD_NAMES = ["type", "occurred_at", "contact_id", "content"];
+const FIELD_NAMES = ["type", "occurred_at", "contact_id", "deal_id", "content"];
 
 const TYPE_OPTIONS = [
   ACTIVITY_TYPE.PHONE,
@@ -65,6 +65,7 @@ export function ActivityForm({
   const [contact, setContact] = useState<PickerOption | null>(
     activity?.contact ?? null,
   );
+  const [deal, setDeal] = useState<PickerOption | null>(activity?.deal ?? null);
   const [errors, setErrors] = useState<Record<string, string[]>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [conflict, setConflict] = useState<string | null>(null);
@@ -73,6 +74,7 @@ export function ActivityForm({
   function buildInput(): ActivityInput {
     const input: ActivityInput = {
       contact_id: contact?.id ?? null,
+      deal_id: deal?.id ?? null,
       type: Number(type),
       occurred_at: occurredAt,
       content,
@@ -104,6 +106,7 @@ export function ActivityForm({
         setContent("");
         setOccurredAt(toDateTimeLocalValue(new Date().toISOString()));
         setContact(null);
+        setDeal(null);
       }
       showToast(isEdit ? "活動メモを更新しました" : "活動メモを追加しました");
       router.refresh();
@@ -195,6 +198,22 @@ export function ActivityForm({
           />
         </FormField>
       </div>
+      <FormField
+        id={`${prefix}-deal_id`}
+        label="商談"
+        error={errors.deal_id?.[0]}
+      >
+        <EntityPicker
+          id={`${prefix}-deal_id`}
+          endpoint="/api/deals"
+          params={{ company_id: companyId }}
+          placeholder="この企業の商談から選ぶ"
+          value={deal}
+          onChange={setDeal}
+          invalid={Boolean(errors.deal_id)}
+          aria-describedby={describedBy("deal_id")}
+        />
+      </FormField>
       <FormField
         id={`${prefix}-content`}
         label="内容"

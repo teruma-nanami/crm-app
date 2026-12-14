@@ -26,6 +26,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property CarbonInterface $updated_at
  * @property int|null $contacts_count
  * @property int|null $activities_count
+ * @property int|null $deals_count
  */
 class Company extends Model
 {
@@ -85,6 +86,14 @@ class Company extends Model
     public function activities(): HasMany
     {
         return $this->hasMany(Activity::class);
+    }
+
+    /**
+     * @return HasMany<Deal, $this>
+     */
+    public function deals(): HasMany
+    {
+        return $this->hasMany(Deal::class);
     }
 
     /**
