@@ -21,10 +21,10 @@ class CreateActivityAction
     ) {}
 
     /**
-     * 企業の行をロックしてから、アーカイブされていないこと・担当者が同じ企業のものであることを確かめて作る。
+     * 企業の行をロックしてから、アーカイブされていないこと・担当者・商談が同じ企業のものであることを確かめて作る。
      * 記録した人は、リクエストではなく認証ユーザーから決める。
      *
-     * @param  array<string, mixed>  $attributes  `company_id`・`contact_id`・`type`・`occurred_at`・`content`
+     * @param  array<string, mixed>  $attributes  `company_id`・`contact_id`・`deal_id`・`type`・`occurred_at`・`content`
      */
     public function __invoke(array $attributes): Activity
     {
@@ -33,9 +33,10 @@ class CreateActivityAction
         return DB::transaction(function () use ($attributes): Activity {
             $company = $this->companies->lockById((string) $attributes['company_id']);
             $contactId = $attributes['contact_id'] ?? null;
+            $dealId = $attributes['deal_id'] ?? null;
 
-            $this->guard->assertNotArchived($company, $contactId);
-            $this->guard->assertSameCompany($company->id, $contactId);
+            $this->guard->assertNotArchived($company, $contactId, $dealId);
+            $this->guard->assertSameCompany($company->id, $contactId, $dealId);
 
             $activity = $this->activities->create([...$attributes, 'user_id' => (string) Auth::id()]);
             $this->audit->created($activity);
