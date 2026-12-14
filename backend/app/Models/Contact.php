@@ -72,6 +72,14 @@ class Contact extends Model
     }
 
     /**
+     * @return HasMany<Deal, $this>
+     */
+    public function deals(): HasMany
+    {
+        return $this->hasMany(Deal::class);
+    }
+
+    /**
      * アーカイブされていない担当者だけに絞る。
      *
      * @param  Builder<Contact>  $query
