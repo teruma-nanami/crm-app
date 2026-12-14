@@ -30,13 +30,13 @@ class ActivityRepository implements ActivityRepositoryInterface
 
     public function withRelations(Activity $activity): Activity
     {
-        return $activity->load(['user', 'contact']);
+        return $activity->load(['user', 'contact', 'deal']);
     }
 
     public function paginateByCompany(string $companyId): LengthAwarePaginator
     {
         return Activity::query()
-            ->with(['user', 'contact'])
+            ->with(['user', 'contact', 'deal'])
             ->where('company_id', $companyId)
             ->orderByDesc('occurred_at')
             ->orderByDesc('id')
