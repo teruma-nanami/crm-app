@@ -29,6 +29,7 @@ export const AUDITABLE_TYPE_LABELS: Record<string, string> = {
   contact: "担当者",
   activity: "活動メモ",
   deal: "商談",
+  product: "商品",
 };
 
 /** 変更内容に出す項目名 */
@@ -66,6 +67,10 @@ export const AUDIT_FIELD_LABELS: Record<string, string> = {
   lost_note: "失注の補足",
   closed_on: "受注日・失注日",
   archived_at: "アーカイブ日時",
+  code: "商品コード",
+  unit_price: "単価",
+  stock_quantity: "在庫数",
+  reorder_point: "発注点",
   created_at: "作成日時",
 };
 
