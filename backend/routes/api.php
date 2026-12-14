@@ -13,6 +13,7 @@ use App\Http\Controllers\Contact\ContactController;
 use App\Http\Controllers\Deal\DealController;
 use App\Http\Controllers\Department\DepartmentController;
 use App\Http\Controllers\Notification\NotificationController;
+use App\Http\Controllers\Product\ProductController;
 use App\Http\Controllers\User\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -43,6 +44,12 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
     Route::post('/deals/{deal}/archive', [DealController::class, 'archive'])->name('deals.archive');
     Route::post('/deals/{deal}/unarchive', [DealController::class, 'unarchive'])->name('deals.unarchive');
     Route::apiResource('deals', DealController::class);
+    Route::post('/products/{product}/archive', [ProductController::class, 'archive'])->name('products.archive');
+    Route::post('/products/{product}/unarchive', [ProductController::class, 'unarchive'])->name('products.unarchive');
+    Route::get('/products/{product}/stock-movements', [ProductController::class, 'stockMovements'])->name('products.stock-movements');
+    Route::post('/products/{product}/stock-in', [ProductController::class, 'stockIn'])->name('products.stock-in');
+    Route::post('/products/{product}/stocktake', [ProductController::class, 'stocktake'])->name('products.stocktake');
+    Route::apiResource('products', ProductController::class);
     Route::apiResource('activities', ActivityController::class)->only(['store', 'update', 'destroy'])->whereNumber('activity');
     Route::get('/company-settings', [CompanySettingController::class, 'show'])->name('company-settings.show');
     Route::put('/company-settings', [CompanySettingController::class, 'update'])->name('company-settings.update');
