@@ -3,9 +3,11 @@
 namespace App\Providers;
 
 use App\Interfaces\Repositories\AuditLogRepositoryInterface;
+use App\Interfaces\Repositories\CompanySettingRepositoryInterface;
 use App\Interfaces\Repositories\DepartmentRepositoryInterface;
 use App\Interfaces\Repositories\UserRepositoryInterface;
 use App\Repositories\AuditLogRepository;
+use App\Repositories\CompanySettingRepository;
 use App\Repositories\DepartmentRepository;
 use App\Repositories\UserRepository;
 use Illuminate\Support\ServiceProvider;
@@ -19,6 +21,7 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->app->bind(UserRepositoryInterface::class, UserRepository::class);
         $this->app->bind(DepartmentRepositoryInterface::class, DepartmentRepository::class);
+        $this->app->bind(CompanySettingRepositoryInterface::class, CompanySettingRepository::class);
         $this->app->bind(AuditLogRepositoryInterface::class, AuditLogRepository::class);
     }
 
