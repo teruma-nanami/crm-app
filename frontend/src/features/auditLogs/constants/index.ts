@@ -1,0 +1,47 @@
+import { USER_ROLE_LABELS } from "@/constants/userRole";
+
+/** `audit_logs.action`（backend の AuditAction） */
+export const AUDIT_ACTION = {
+  CREATED: 1,
+  UPDATED: 2,
+  DELETED: 3,
+  STATE_CHANGED: 4,
+} as const;
+
+export const AUDIT_ACTION_LABELS: Record<number, string> = {
+  [AUDIT_ACTION.CREATED]: "作成",
+  [AUDIT_ACTION.UPDATED]: "更新",
+  [AUDIT_ACTION.DELETED]: "削除",
+  [AUDIT_ACTION.STATE_CHANGED]: "状態変更",
+};
+
+/** 対象の種類（`auditable_type`）。対象を増やす Issue が追記する */
+export const AUDITABLE_TYPE_LABELS: Record<string, string> = {
+  user: "ユーザー",
+  department: "部署",
+};
+
+/** 変更内容に出す項目名 */
+export const AUDIT_FIELD_LABELS: Record<string, string> = {
+  id: "ID",
+  name: "名称",
+  email: "メールアドレス",
+  role: "ロール",
+  department_id: "部署ID",
+  is_active: "有効",
+  created_at: "作成日時",
+};
+
+/** 変更内容に出す値の表示。値の意味がある項目（ロール・有効）は日本語にする */
+export function formatAuditValue(key: string, value: unknown): string {
+  if (value === null || value === undefined) {
+    return "なし";
+  }
+  if (key === "role" && typeof value === "number") {
+    return USER_ROLE_LABELS[value] ?? String(value);
+  }
+  if (key === "is_active" && typeof value === "boolean") {
+    return value ? "有効" : "無効";
+  }
+  return typeof value === "string" ? value : JSON.stringify(value);
+}
