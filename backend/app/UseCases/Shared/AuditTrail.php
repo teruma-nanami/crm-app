@@ -4,6 +4,7 @@ namespace App\UseCases\Shared;
 
 use App\Enums\AuditAction;
 use App\Interfaces\Repositories\AuditLogRepositoryInterface;
+use App\Models\Company;
 use App\Models\CompanySetting;
 use App\Models\Department;
 use App\Models\User;
@@ -37,6 +38,7 @@ class AuditTrail
         User::class => 'user',
         Department::class => 'department',
         CompanySetting::class => 'company_setting',
+        Company::class => 'company',
     ];
 
     public function __construct(private readonly AuditLogRepositoryInterface $logs) {}
