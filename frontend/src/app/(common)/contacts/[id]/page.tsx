@@ -8,6 +8,7 @@ import { EmptyState } from "@/components/elements/EmptyState";
 import { ListSkeleton } from "@/components/elements/list/ListSkeleton";
 import { ActivityItem } from "@/features/activities/components/ActivityItem";
 import { fetchContact } from "@/features/contacts/api/contactsServer";
+import { DealsTable } from "@/features/deals/components/DealsTable";
 import { ContactActions } from "@/features/contacts/components/ContactActions";
 import { ApiError } from "@/lib/errors";
 import { formatDateTime } from "@/utils/formatDateTime";
@@ -83,6 +84,16 @@ async function ContactContent({ params }: ContactPageProps) {
           </div>
         </dl>
       </Card>
+      <section aria-labelledby="contact-deals">
+        <h2 id="contact-deals" className="mb-3 text-base font-semibold">
+          商談
+        </h2>
+        <DealsTable
+          deals={contact.deals}
+          filtered={false}
+          companyId={contact.company.id}
+        />
+      </section>
       <section aria-labelledby="contact-activities">
         <h2 id="contact-activities" className="mb-3 text-base font-semibold">
           活動メモ
