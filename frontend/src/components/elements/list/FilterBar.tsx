@@ -13,7 +13,9 @@ export type FilterField =
       allLabel: string;
       options: { value: string; label: string }[];
     }
-  | { type: "date"; name: string; label: string };
+  | { type: "date"; name: string; label: string }
+  /** 自由入力。Enter か入力欄を離れたときに絞り込む */
+  | { type: "text"; name: string; label: string; maxLength: number };
 
 type FilterBarProps = {
   fields: FilterField[];
@@ -50,6 +52,14 @@ export function FilterBar({ fields }: FilterBarProps) {
                   </option>
                 ))}
               </Select>
+            ) : field.type === "text" ? (
+              <TextFilter
+                key={get(field.name)}
+                id={id}
+                maxLength={field.maxLength}
+                current={get(field.name)}
+                onApply={(value) => update({ [field.name]: value })}
+              />
             ) : (
               <Input
                 id={id}
@@ -64,5 +74,38 @@ export function FilterBar({ fields }: FilterBarProps) {
         );
       })}
     </div>
+  );
+}
+
+type TextFilterProps = {
+  id: string;
+  maxLength: number;
+  /** URL に入っている今の値 */
+  current: string;
+  onApply: (value: string) => void;
+};
+
+function TextFilter({ id, maxLength, current, onApply }: TextFilterProps) {
+  // URL の値と同じなら、再検索しない
+  function apply(value: string) {
+    const trimmed = value.trim();
+    if (trimmed !== current) {
+      onApply(trimmed);
+    }
+  }
+
+  return (
+    <Input
+      id={id}
+      type="text"
+      maxLength={maxLength}
+      defaultValue={current}
+      onBlur={(event) => apply(event.target.value)}
+      onKeyDown={(event) => {
+        if (event.key === "Enter") {
+          apply(event.currentTarget.value);
+        }
+      }}
+    />
   );
 }
