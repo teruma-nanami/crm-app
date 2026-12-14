@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { ToastProvider } from "@/components/elements/Toast";
 import { Header } from "@/components/templates/Header";
 import { Sidebar } from "@/components/templates/Sidebar";
+import { BadgesProvider } from "@/features/notifications/providers/BadgesProvider";
 import { MeProvider } from "@/features/auth/providers/MeProvider";
 import type { MeResponse } from "@/features/auth/types";
 import { fetchServer } from "@/lib/fetchServer";
@@ -16,15 +17,17 @@ export async function MainLayout({ children }: { children: ReactNode }) {
   return (
     <MeProvider me={me}>
       <ToastProvider>
-        <div className="flex min-h-screen bg-zinc-50">
-          <Sidebar />
-          <div className="min-w-0 flex-1">
-            <Header />
-            <main className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-14">
-              {children}
-            </main>
+        <BadgesProvider>
+          <div className="flex min-h-screen bg-zinc-50">
+            <Sidebar />
+            <div className="min-w-0 flex-1">
+              <Header />
+              <main className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-14">
+                {children}
+              </main>
+            </div>
           </div>
-        </div>
+        </BadgesProvider>
       </ToastProvider>
     </MeProvider>
   );

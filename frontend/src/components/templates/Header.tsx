@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Logo } from "@/components/elements/Logo";
+import { HeaderBadges } from "@/components/templates/HeaderBadges";
 import { MobileNav } from "@/components/templates/MobileNav";
 import { UserMenu } from "@/components/templates/UserMenu";
 
@@ -13,7 +14,10 @@ export function Header() {
             <Logo />
           </Link>
         </div>
-        <UserMenu />
+        <div className="flex items-center gap-1 sm:gap-2">
+          <HeaderBadges />
+          <UserMenu />
+        </div>
       </div>
     </header>
   );

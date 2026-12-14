@@ -2,10 +2,12 @@
 
 namespace App\Providers;
 
+use App\Interfaces\Repositories\AppNotificationRepositoryInterface;
 use App\Interfaces\Repositories\AuditLogRepositoryInterface;
 use App\Interfaces\Repositories\CompanySettingRepositoryInterface;
 use App\Interfaces\Repositories\DepartmentRepositoryInterface;
 use App\Interfaces\Repositories\UserRepositoryInterface;
+use App\Repositories\AppNotificationRepository;
 use App\Repositories\AuditLogRepository;
 use App\Repositories\CompanySettingRepository;
 use App\Repositories\DepartmentRepository;
@@ -23,6 +25,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(DepartmentRepositoryInterface::class, DepartmentRepository::class);
         $this->app->bind(CompanySettingRepositoryInterface::class, CompanySettingRepository::class);
         $this->app->bind(AuditLogRepositoryInterface::class, AuditLogRepository::class);
+        $this->app->bind(AppNotificationRepositoryInterface::class, AppNotificationRepository::class);
     }
 
     /**

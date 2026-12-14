@@ -445,7 +445,7 @@ chat_messages：
 | read_at | datetime | YES | |
 | created_at | datetime | NO | |
 
-- 一意：(user_id, type, subject_type, subject_id, notify_date)。作成は `insertOrIgnore` で行い、既にあれば何もしない（業務の処理を失敗させない）。
+- 一意：(user_id, type, subject_type, subject_id, notify_date)。一意キーの名前は `app_notifications_unique_daily`。作成は通常の `INSERT` で行い、このキーの違反（errno 1062）だけを捕まえて、既にあれば何もしない（業務の処理を失敗させない）。ほかのエラーは例外のまま投げる。
 - インデックス：(user_id, read_at)、created_at（90日を過ぎたものの削除用）。
 
 ### audit_logs
