@@ -8,6 +8,7 @@ use App\Models\Activity;
 use App\Models\Company;
 use App\Models\CompanySetting;
 use App\Models\Contact;
+use App\Models\Deal;
 use App\Models\Department;
 use App\Models\User;
 use BackedEnum;
@@ -43,6 +44,7 @@ class AuditTrail
         Company::class => 'company',
         Contact::class => 'contact',
         Activity::class => 'activity',
+        Deal::class => 'deal',
     ];
 
     public function __construct(private readonly AuditLogRepositoryInterface $logs) {}
