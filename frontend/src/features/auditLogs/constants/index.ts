@@ -1,4 +1,5 @@
 import { USER_ROLE_LABELS } from "@/constants/userRole";
+import { COMPANY_STATUS_LABELS } from "@/features/companies/constants";
 
 /** `audit_logs.action`（backend の AuditAction） */
 export const AUDIT_ACTION = {
@@ -20,6 +21,7 @@ export const AUDITABLE_TYPE_LABELS: Record<string, string> = {
   user: "ユーザー",
   department: "部署",
   company_setting: "自社情報",
+  company: "企業",
 };
 
 /** 変更内容に出す項目名 */
@@ -36,6 +38,12 @@ export const AUDIT_FIELD_LABELS: Record<string, string> = {
   role: "ロール",
   department_id: "部署ID",
   is_active: "有効",
+  industry: "業種",
+  website: "Webサイト",
+  status: "区分",
+  owner_id: "担当営業ID",
+  memo: "メモ",
+  archived_at: "アーカイブ日時",
   created_at: "作成日時",
 };
 
@@ -46,6 +54,9 @@ export function formatAuditValue(key: string, value: unknown): string {
   }
   if (key === "role" && typeof value === "number") {
     return USER_ROLE_LABELS[value] ?? String(value);
+  }
+  if (key === "status" && typeof value === "number") {
+    return COMPANY_STATUS_LABELS[value] ?? String(value);
   }
   if (key === "is_active" && typeof value === "boolean") {
     return value ? "有効" : "無効";
