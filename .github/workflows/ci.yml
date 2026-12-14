@@ -126,4 +126,4 @@ jobs:
         run: npx prettier --check .
 
       - name: TypeScript 型チェック
-        run: npx tsc --noEmit
+        run: npm run typecheck

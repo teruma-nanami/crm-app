@@ -98,10 +98,10 @@ lintfix: ## Next.js リント（自動修正）
 	docker compose exec frontend npm run lint -- --fix
 
 format: ## Next.js フォーマット（Prettier）
-	docker compose exec frontend npx prettier --write "src/**/*.{ts,tsx,js,jsx,json,css}"
+	docker compose exec frontend npm run format
 
 typecheck: ## Next.js 型チェック（tsc --noEmit）
-	docker compose exec -T frontend npx tsc --noEmit
+	docker compose exec -T frontend npm run typecheck
 
 # --- シェル ---
 shell-backend: ## バックエンドコンテナにログイン
