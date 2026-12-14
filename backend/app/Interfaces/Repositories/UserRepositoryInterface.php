@@ -22,6 +22,13 @@ interface UserRepositoryInterface
     public function lockActiveAdmins(): Collection;
 
     /**
+     * 有効な管理者と営業全員の ID（在庫不足の通知先）。
+     *
+     * @return list<string>
+     */
+    public function activeAdminAndSalesIds(): array;
+
+    /**
      * パスワードを更新する（ハッシュ化は Model のキャストで行う）。
      */
     public function updatePassword(User $user, string $password): User;
