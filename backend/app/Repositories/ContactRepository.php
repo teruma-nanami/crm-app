@@ -16,6 +16,9 @@ class ContactRepository implements ContactRepositoryInterface
     /** 詳細に載せる直近の活動メモの件数 */
     private const DETAIL_ACTIVITY_LIMIT = 20;
 
+    /** 詳細に載せる関連する商談の件数 */
+    private const DETAIL_DEAL_LIMIT = 20;
+
     public function lockById(string $id): Contact
     {
         return Contact::query()->with('company')->lockForUpdate()->findOrFail($id);
@@ -33,8 +36,9 @@ class ContactRepository implements ContactRepositoryInterface
 
     public function referenceCounts(Contact $contact): array
     {
-        // 商談・問い合わせの表がまだないため、活動メモだけを数える（後続の Issue が表を作るたびに追加する）
+        // 問い合わせの表がまだないため、商談・活動メモだけを数える（後続の Issue が表を作るたびに追加する）
         return [
+            'deals' => $contact->deals()->count(),
             'activities' => $contact->activities()->count(),
         ];
     }
@@ -43,8 +47,13 @@ class ContactRepository implements ContactRepositoryInterface
     {
         return $contact->load([
             'company',
+            'deals' => fn ($query) => $query
+                ->with(['company', 'owner'])
+                ->orderByDesc('updated_at')
+                ->orderBy('id')
+                ->limit(self::DETAIL_DEAL_LIMIT),
             'activities' => fn ($query) => $query
-                ->with(['user', 'contact'])
+                ->with(['user', 'contact', 'deal'])
                 ->orderByDesc('occurred_at')
                 ->orderByDesc('id')
                 ->limit(self::DETAIL_ACTIVITY_LIMIT),
