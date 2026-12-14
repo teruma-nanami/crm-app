@@ -2,16 +2,20 @@
 
 namespace App\Providers;
 
+use App\Interfaces\Repositories\ActivityRepositoryInterface;
 use App\Interfaces\Repositories\AppNotificationRepositoryInterface;
 use App\Interfaces\Repositories\AuditLogRepositoryInterface;
 use App\Interfaces\Repositories\CompanyRepositoryInterface;
 use App\Interfaces\Repositories\CompanySettingRepositoryInterface;
+use App\Interfaces\Repositories\ContactRepositoryInterface;
 use App\Interfaces\Repositories\DepartmentRepositoryInterface;
 use App\Interfaces\Repositories\UserRepositoryInterface;
+use App\Repositories\ActivityRepository;
 use App\Repositories\AppNotificationRepository;
 use App\Repositories\AuditLogRepository;
 use App\Repositories\CompanyRepository;
 use App\Repositories\CompanySettingRepository;
+use App\Repositories\ContactRepository;
 use App\Repositories\DepartmentRepository;
 use App\Repositories\UserRepository;
 use Illuminate\Support\ServiceProvider;
@@ -26,6 +30,8 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(UserRepositoryInterface::class, UserRepository::class);
         $this->app->bind(DepartmentRepositoryInterface::class, DepartmentRepository::class);
         $this->app->bind(CompanyRepositoryInterface::class, CompanyRepository::class);
+        $this->app->bind(ContactRepositoryInterface::class, ContactRepository::class);
+        $this->app->bind(ActivityRepositoryInterface::class, ActivityRepository::class);
         $this->app->bind(CompanySettingRepositoryInterface::class, CompanySettingRepository::class);
         $this->app->bind(AuditLogRepositoryInterface::class, AuditLogRepository::class);
         $this->app->bind(AppNotificationRepositoryInterface::class, AppNotificationRepository::class);
