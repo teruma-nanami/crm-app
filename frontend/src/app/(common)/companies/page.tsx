@@ -8,6 +8,7 @@ import { IncludeArchivedToggle } from "@/components/elements/list/IncludeArchive
 import { ListSkeleton } from "@/components/elements/list/ListSkeleton";
 import { Pagination } from "@/components/elements/list/Pagination";
 import { SearchBar } from "@/components/elements/list/SearchBar";
+import { USER_ROLE } from "@/constants/userRole";
 import { fetchDepartments } from "@/features/departments/api/departmentsServer";
 import { fetchCompanies } from "@/features/companies/api/companiesServer";
 import { CompaniesTable } from "@/features/companies/components/CompaniesTable";
@@ -89,7 +90,9 @@ async function CompaniesContent({ searchParams }: CompaniesPageProps) {
       name: "owner_id",
       label: "担当営業",
       allLabel: "すべての担当営業",
-      options: users.data.map((user) => ({ value: user.id, label: user.name })),
+      options: users.data
+        .filter((user) => user.role !== USER_ROLE.VIEWER)
+        .map((user) => ({ value: user.id, label: user.name })),
     },
     {
       type: "select",

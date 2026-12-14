@@ -12,6 +12,9 @@ export type PickerOption = {
   name: string;
 };
 
+/** 一覧 API の行（`PickerOption` に加えて、絞り込みに使う値を持つことがある） */
+type PickerRow = PickerOption & { role?: number };
+
 type EntityPickerProps = {
   /** ラベルと関連づける入力欄の id */
   id: string;
@@ -19,6 +22,8 @@ type EntityPickerProps = {
   endpoint: string;
   /** 候補を絞る固定のクエリ（例：`{ is_active: "1" }`） */
   params?: Record<string, string>;
+  /** 候補から除く行を決める（API の絞り込みで足りないときだけ使う） */
+  isSelectable?: (row: PickerRow) => boolean;
   value: PickerOption | null;
   onChange: (option: PickerOption | null) => void;
   placeholder?: string;
@@ -33,6 +38,7 @@ export function EntityPicker({
   id,
   endpoint,
   params = {},
+  isSelectable,
   value,
   onChange,
   placeholder = "名前で検索",
@@ -60,12 +66,16 @@ export function EntityPicker({
     const current = ++requestId.current;
     try {
       const query = buildQueryString({ ...params, q: keyword.trim() });
-      const result = await http<Paginated<PickerOption>>(
+      const result = await http<Paginated<PickerRow>>(
         withQuery(endpoint, query),
       );
       // 後から入力が変わっていたら、古い結果は捨てる
       if (current === requestId.current) {
-        setOptions(result.data);
+        setOptions(
+          (isSelectable ? result.data.filter(isSelectable) : result.data).map(
+            ({ id, name }) => ({ id, name }),
+          ),
+        );
         setFailed(false);
       }
     } catch {

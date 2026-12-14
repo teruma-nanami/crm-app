@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Company;
 
 use App\Enums\CompanyStatus;
+use App\Enums\UserRole;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -24,7 +25,13 @@ abstract class SaveCompanyRequest extends FormRequest
             'phone' => ['nullable', 'string', 'max:20'],
             'website' => ['nullable', 'string', 'url', 'max:255'],
             'status' => ['required', 'integer', Rule::enum(CompanyStatus::class)],
-            'owner_id' => ['nullable', 'bail', 'string', 'size:26', 'exists:users,id'],
+            'owner_id' => [
+                'nullable', 'bail', 'string', 'size:26',
+                // 担当営業は、有効な管理者・営業だけ
+                Rule::exists('users', 'id')
+                    ->where('is_active', true)
+                    ->whereIn('role', [UserRole::Admin->value, UserRole::Sales->value]),
+            ],
             'memo' => ['nullable', 'string', 'max:2000'],
         ];
     }
@@ -60,6 +67,7 @@ abstract class SaveCompanyRequest extends FormRequest
             'enum' => ':attributeの値が正しくありません',
             'url' => ':attributeの形式が正しくありません',
             'exists' => '選択した:attributeが見つかりません',
+            'owner_id.exists' => '担当営業には有効な管理者・営業を選んでください',
             'size' => ':attributeの形式が正しくありません',
             'min' => ':attributeの形式が正しくありません',
             'max' => ':attributeは:max文字以内で入力してください',

@@ -15,6 +15,7 @@ import { Input } from "@/components/elements/forms/Input";
 import { Select } from "@/components/elements/forms/Select";
 import { Textarea } from "@/components/elements/forms/Textarea";
 import { useToast } from "@/components/elements/Toast";
+import { USER_ROLE } from "@/constants/userRole";
 import { useMe } from "@/features/auth/providers/MeProvider";
 import {
   createCompany,
@@ -242,6 +243,7 @@ export function CompanyForm({ company }: CompanyFormProps) {
             id="owner_id"
             endpoint="/api/users"
             params={{ is_active: "1" }}
+            isSelectable={(row) => row.role !== USER_ROLE.VIEWER}
             value={owner}
             onChange={setOwner}
             invalid={Boolean(errors.owner_id)}

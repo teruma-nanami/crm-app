@@ -79,6 +79,26 @@ class CompanyTest extends AuthTestCase
         $this->postJson('/api/companies', [...$this->payload(), 'owner_id' => str_repeat('0', 26)])->assertJsonValidationErrors('owner_id');
     }
 
+    public function test_閲覧のみのユーザーは担当営業にできない(): void
+    {
+        $this->actingAs($this->createUser(UserRole::Sales));
+        $viewer = $this->createUser(UserRole::Viewer, 'v@example.com');
+
+        $this->postJson('/api/companies', [...$this->payload(), 'owner_id' => $viewer->id])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors('owner_id');
+    }
+
+    public function test_無効なユーザーは担当営業にできない(): void
+    {
+        $this->actingAs($this->createUser(UserRole::Sales));
+        $inactive = $this->createUser(UserRole::Sales, 'x@example.com', false);
+
+        $this->postJson('/api/companies', [...$this->payload(), 'owner_id' => $inactive->id])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors('owner_id');
+    }
+
     // TC-027
     public function test_同名の企業があっても作成でき重複の印が付く(): void
     {
