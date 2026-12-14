@@ -8,6 +8,7 @@ export type ActivityRow = {
   content: string;
   user: { id: string; name: string };
   contact: { id: string; name: string } | null;
+  deal: { id: string; name: string } | null;
   lock_version: number;
   can: {
     update: boolean;
@@ -24,6 +25,7 @@ export type ActivityInput = {
   /** 作成のときだけ送る（更新では企業を変えられない） */
   company_id?: string;
   contact_id: string | null;
+  deal_id: string | null;
   type: number;
   occurred_at: string;
   content: string;
