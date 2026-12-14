@@ -19,12 +19,18 @@ export const AUDIT_ACTION_LABELS: Record<number, string> = {
 export const AUDITABLE_TYPE_LABELS: Record<string, string> = {
   user: "ユーザー",
   department: "部署",
+  company_setting: "自社情報",
 };
 
 /** 変更内容に出す項目名 */
 export const AUDIT_FIELD_LABELS: Record<string, string> = {
   id: "ID",
   name: "名称",
+  postal_code: "郵便番号",
+  address: "住所",
+  phone: "電話番号",
+  invoice_registration_number: "適格請求書発行事業者の登録番号",
+  bank_account: "振込先",
   email: "メールアドレス",
   password: "パスワード",
   role: "ロール",
