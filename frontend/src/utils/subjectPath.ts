@@ -1,5 +1,6 @@
 /** 通知の対象の種類（`subject.type`）ごとの、詳細画面のパスの先頭 */
 const SUBJECT_BASE_PATHS: Record<string, string> = {
+  deal: "/deals",
   task: "/tasks",
   inquiry: "/inquiries",
   product: "/products",
