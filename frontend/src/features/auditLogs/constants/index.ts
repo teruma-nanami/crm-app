@@ -1,5 +1,9 @@
 import { USER_ROLE_LABELS } from "@/constants/userRole";
 import { COMPANY_STATUS_LABELS } from "@/features/companies/constants";
+import {
+  DEAL_STAGE_LABELS,
+  LOST_REASON_LABELS,
+} from "@/features/deals/constants";
 
 /** `audit_logs.action`（backend の AuditAction） */
 export const AUDIT_ACTION = {
@@ -24,6 +28,7 @@ export const AUDITABLE_TYPE_LABELS: Record<string, string> = {
   company: "企業",
   contact: "担当者",
   activity: "活動メモ",
+  deal: "商談",
 };
 
 /** 変更内容に出す項目名 */
@@ -54,6 +59,12 @@ export const AUDIT_FIELD_LABELS: Record<string, string> = {
   type: "種類",
   occurred_at: "日時",
   content: "内容",
+  amount: "見込み金額",
+  expected_close_date: "受注予定日",
+  stage: "ステージ",
+  lost_reason: "失注の理由",
+  lost_note: "失注の補足",
+  closed_on: "受注日・失注日",
   archived_at: "アーカイブ日時",
   created_at: "作成日時",
 };
@@ -68,6 +79,12 @@ export function formatAuditValue(key: string, value: unknown): string {
   }
   if (key === "status" && typeof value === "number") {
     return COMPANY_STATUS_LABELS[value] ?? String(value);
+  }
+  if (key === "stage" && typeof value === "number") {
+    return DEAL_STAGE_LABELS[value] ?? String(value);
+  }
+  if (key === "lost_reason" && typeof value === "number") {
+    return LOST_REASON_LABELS[value] ?? String(value);
   }
   if (key === "is_active" && typeof value === "boolean") {
     return value ? "有効" : "無効";
