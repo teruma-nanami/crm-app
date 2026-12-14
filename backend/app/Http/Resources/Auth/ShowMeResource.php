@@ -21,6 +21,10 @@ class ShowMeResource extends JsonResource
             'name' => $user->name,
             'email' => $user->email,
             'role' => $user->role->value,
+            'department' => $user->department === null ? null : [
+                'id' => $user->department->id,
+                'name' => $user->department->name,
+            ],
         ];
     }
 }
