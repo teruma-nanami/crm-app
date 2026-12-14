@@ -20,9 +20,9 @@ class UpdateActivityAction
 
     /**
      * 判定の順は、ロック → 権限（403）→ 版（409）→ 関連（422）（R1-006）。企業は変えられない。
-     * 担当者を変えるときだけ、新しい担当者を検証する。
      *
-     * @param  array<string, mixed>  $attributes  `contact_id`・`type`・`occurred_at`・`content`
+     *
+     * @param  array<string, mixed>  $attributes  `contact_id`・`deal_id`・`type`・`occurred_at`・`content`
      */
     public function __invoke(int $id, int $expectedVersion, array $attributes): Activity
     {
@@ -35,10 +35,14 @@ class UpdateActivityAction
                 throw new ConflictException;
             }
 
+            // 担当者・商談を変えるときだけ、新しいものを検証する
             $contactId = $attributes['contact_id'] ?? null;
-            if ($contactId !== null && $contactId !== $activity->contact_id) {
-                $this->guard->assertNotArchived(null, $contactId);
-                $this->guard->assertSameCompany($activity->company_id, $contactId);
+            $dealId = $attributes['deal_id'] ?? null;
+            $newContactId = $contactId !== $activity->contact_id ? $contactId : null;
+            $newDealId = $dealId !== $activity->deal_id ? $dealId : null;
+            if ($newContactId !== null || $newDealId !== null) {
+                $this->guard->assertNotArchived(null, $newContactId, $newDealId);
+                $this->guard->assertSameCompany($activity->company_id, $newContactId, $newDealId);
             }
 
             $before = $this->audit->snapshot($activity);
