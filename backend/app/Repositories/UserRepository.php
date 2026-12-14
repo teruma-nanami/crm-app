@@ -38,6 +38,16 @@ class UserRepository implements UserRepositoryInterface
             ->get();
     }
 
+    public function activeAdminAndSalesIds(): array
+    {
+        return User::query()
+            ->whereIn('role', [UserRole::Admin, UserRole::Sales])
+            ->where('is_active', true)
+            ->orderBy('id')
+            ->pluck('id')
+            ->all();
+    }
+
     public function updatePassword(User $user, string $password): User
     {
         $user->password = $password;
