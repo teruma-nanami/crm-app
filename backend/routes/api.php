@@ -1,10 +1,13 @@
 <?php
 
+use App\Http\Controllers\AuditLog\AuditLogController;
 use App\Http\Controllers\Auth\BadgesController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\Auth\MeController;
 use App\Http\Controllers\Auth\PasswordController;
+use App\Http\Controllers\Department\DepartmentController;
+use App\Http\Controllers\User\UserController;
 use Illuminate\Support\Facades\Route;
 
 Route::post('/login', LoginController::class)->name('auth.login');
@@ -14,4 +17,8 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
     Route::get('/me', MeController::class)->name('me.show');
     Route::put('/me/password', PasswordController::class)->name('me.password.update');
     Route::get('/me/badges', BadgesController::class)->name('me.badges');
+
+    Route::apiResource('users', UserController::class)->except('destroy');
+    Route::apiResource('departments', DepartmentController::class)->except('show');
+    Route::get('/audit-logs', [AuditLogController::class, 'index'])->name('audit-logs.index');
 });
