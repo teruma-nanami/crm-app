@@ -29,6 +29,15 @@ const SIZES: Record<ButtonSize, string> = {
   icon: "size-9",
 };
 
+/** ボタンと同じ見た目のクラス（リンクをボタンの見た目にするときに使う） */
+export function buttonClassName(
+  variant: ButtonVariant = "primary",
+  size: ButtonSize = "md",
+  className?: string,
+): string {
+  return cn(BASE, VARIANTS[variant], SIZES[size], className);
+}
+
 export function Button({
   variant = "primary",
   size = "md",
@@ -43,7 +52,7 @@ export function Button({
     <button
       type={type}
       disabled={disabled || loading}
-      className={cn(BASE, VARIANTS[variant], SIZES[size], className)}
+      className={buttonClassName(variant, size, className)}
       {...props}
     >
       {loading && <Spinner />}

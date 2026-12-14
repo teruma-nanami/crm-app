@@ -2,6 +2,8 @@
 
 use App\Http\Middleware\EnsureUserIsActive;
 use App\UseCases\Auth\Exceptions\TooManyLoginAttemptsException;
+use App\UseCases\Shared\Exceptions\BusinessRuleException;
+use App\UseCases\Shared\Exceptions\ConflictException;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -34,6 +36,19 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->render(fn (TooManyLoginAttemptsException $e) => response()->json(
             ['message' => $e->getMessage()],
             429,
+        ));
+
+        $exceptions->render(fn (ConflictException $e) => response()->json(
+            ['message' => $e->getMessage()],
+            409,
+        ));
+
+        // 項目に結び付かない業務エラーは `errors` を省く（docs/api/crm.md）
+        $exceptions->render(fn (BusinessRuleException $e) => response()->json(
+            $e->errors() === []
+                ? ['message' => $e->getMessage()]
+                : ['message' => $e->getMessage(), 'errors' => $e->errors()],
+            422,
         ));
 
         $exceptions->render(function (HttpExceptionInterface $e, Request $request) {

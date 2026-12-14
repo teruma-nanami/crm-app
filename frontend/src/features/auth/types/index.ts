@@ -5,6 +5,8 @@ export type Me = {
   email: string;
   /** `USER_ROLE` の値 */
   role: number;
+  /** 所属部署。部署がなければ null */
+  department: { id: string; name: string } | null;
 };
 
 export type MeResponse = {
