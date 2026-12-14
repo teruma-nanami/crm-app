@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 
-test("トップページが表示される", async ({ page }) => {
+test("未ログインでトップページを開くとログイン画面へ移る", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: "CRM" })).toBeVisible();
+  await expect(page).toHaveURL(/\/login/);
+  await expect(page.getByRole("heading", { name: "ログイン" })).toBeVisible();
 });
