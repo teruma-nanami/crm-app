@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "format": "prettier --write \"src/**/*.{ts,tsx,js,jsx,json,css}\"",
+    "format": "prettier --write .",
     "typecheck": "tsc --noEmit",
     "e2e": "playwright test"
   },
