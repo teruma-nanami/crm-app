@@ -105,7 +105,7 @@ export default function AuditLogsPage({ searchParams }: AuditLogsPageProps) {
           操作履歴
         </h1>
         <p className="mt-2 text-sm text-zinc-500">
-          ユーザーと部署の変更内容を、新しい順に表示します。パスワードは記録しません。
+          ユーザー・部署・自社情報の変更内容を、新しい順に表示します。パスワードは記録しません。
         </p>
       </div>
       <Suspense fallback={<ListSkeleton />}>
