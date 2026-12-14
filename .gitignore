@@ -1,0 +1,45 @@
+# 環境変数・秘密情報
+.env
+.env.*
+!.env.example
+
+# Claude Code ローカル設定
+.claude/settings.local.json
+
+# Codex レビュー履歴（/codex-review）
+.codex-reviews/
+# 独立レビュー履歴（/deep-review）
+.deep-reviews/
+
+# OS・エディタ
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# backend（Laravel）
+backend/src/vendor/
+backend/src/storage/*.key
+backend/src/storage/logs/
+backend/src/storage/framework/cache/
+backend/src/storage/framework/sessions/
+backend/src/storage/framework/views/
+backend/src/bootstrap/cache/*.php
+backend/src/public/storage
+backend/src/.phpunit.result.cache
+backend/src/.phpunit.cache/
+
+# frontend（Next.js）
+frontend/src/node_modules/
+frontend/src/.next/
+frontend/src/out/
+frontend/src/next-env.d.ts
+frontend/src/*.tsbuildinfo
+frontend/src/coverage/
+
+# Terraform
+infra/**/.terraform/
+infra/**/*.tfstate
+infra/**/*.tfstate.*
+infra/**/*.tfvars
+!infra/**/*.tfvars.example

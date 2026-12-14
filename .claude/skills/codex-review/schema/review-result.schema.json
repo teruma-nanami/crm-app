@@ -1,0 +1,88 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "verdict",
+    "base_sha",
+    "head_sha",
+    "files_reviewed",
+    "acceptance_criteria",
+    "tests_checked",
+    "findings",
+    "unverifiable",
+    "report_markdown"
+  ],
+  "properties": {
+    "verdict": {
+      "type": "string",
+      "enum": ["PASSED", "CHANGES_REQUIRED", "NEEDS_DECISION", "NEEDS_REVIEW", "BLOCKED"]
+    },
+    "base_sha": { "type": "string" },
+    "head_sha": { "type": "string" },
+    "files_reviewed": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "acceptance_criteria": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "result", "evidence"],
+        "properties": {
+          "id": { "type": "string" },
+          "result": { "type": "string", "enum": ["満たす", "満たさない", "確認不能"] },
+          "evidence": { "type": "string" }
+        }
+      }
+    },
+    "tests_checked": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "required", "source", "result", "status"],
+        "properties": {
+          "name": { "type": "string" },
+          "required": { "type": "boolean" },
+          "source": { "type": "string", "enum": ["提供", "自己確認"] },
+          "result": { "type": "string", "enum": ["成功", "失敗", "未実施"] },
+          "status": { "type": "string", "enum": ["確認済み", "未確認"] }
+        }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "severity", "status", "file", "line", "title", "evidence", "impact", "fix", "rebuttal_response"],
+        "properties": {
+          "id": { "type": "string" },
+          "severity": { "type": "string", "enum": ["重大", "注意", "提案", "確認不能"] },
+          "status": { "type": "string", "enum": ["新規", "残存", "解消", "取り下げ"] },
+          "file": { "type": "string" },
+          "line": { "type": "integer" },
+          "title": { "type": "string" },
+          "evidence": { "type": "string" },
+          "impact": { "type": "string" },
+          "fix": { "type": "string" },
+          "rebuttal_response": { "type": "string" }
+        }
+      }
+    },
+    "unverifiable": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["item", "reason"],
+        "properties": {
+          "item": { "type": "string" },
+          "reason": { "type": "string" }
+        }
+      }
+    },
+    "report_markdown": { "type": "string" }
+  }
+}

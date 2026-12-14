@@ -1,0 +1,53 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "verdict",
+    "files_reviewed",
+    "findings",
+    "unverifiable",
+    "report_markdown"
+  ],
+  "properties": {
+    "verdict": {
+      "type": "string",
+      "enum": ["PASSED", "CHANGES_REQUIRED", "NEEDS_DECISION", "BLOCKED"]
+    },
+    "files_reviewed": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "severity", "status", "location", "title", "evidence", "impact", "fix", "rebuttal_response"],
+        "properties": {
+          "id": { "type": "string" },
+          "severity": { "type": "string", "enum": ["重大", "注意", "提案", "要判断"] },
+          "status": { "type": "string", "enum": ["新規", "残存", "解消", "取り下げ"] },
+          "location": { "type": "string" },
+          "title": { "type": "string" },
+          "evidence": { "type": "string" },
+          "impact": { "type": "string" },
+          "fix": { "type": "string" },
+          "rebuttal_response": { "type": "string" }
+        }
+      }
+    },
+    "unverifiable": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["item", "reason"],
+        "properties": {
+          "item": { "type": "string" },
+          "reason": { "type": "string" }
+        }
+      }
+    },
+    "report_markdown": { "type": "string" }
+  }
+}
