@@ -34,14 +34,14 @@ interface ContactRepositoryInterface
 
     /**
      * 削除を止める参照の件数（表名 → 件数）。判断は Action が行う。
-     * 商談・問い合わせの表を作る Issue が、ここへ追加する。
+     * 問い合わせの表を作る Issue が、ここへ追加する。
      *
      * @return array<string, int>
      */
     public function referenceCounts(Contact $contact): array;
 
     /**
-     * 所属企業と、直近の活動メモつきで取り直す（詳細の Resource 用）。
+     * 所属企業と、関連する商談・直近の活動メモつきで取り直す（詳細の Resource 用）。
      */
     public function withDetail(Contact $contact): Contact;
 
