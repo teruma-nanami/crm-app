@@ -65,4 +65,12 @@ class Activity extends Model
     {
         return $this->belongsTo(Contact::class);
     }
+
+    /**
+     * @return BelongsTo<Deal, $this>
+     */
+    public function deal(): BelongsTo
+    {
+        return $this->belongsTo(Deal::class);
+    }
 }
