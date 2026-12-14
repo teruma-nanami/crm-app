@@ -17,6 +17,7 @@ install: ensure-env ## 初期セットアップ（クローン直後の初回の
 	docker compose exec -T backend sh -c '[ -f .env ] || cp .env.example .env'
 	docker compose exec -T backend php artisan key:generate
 	docker compose exec -T backend php artisan migrate:fresh --seed
+	docker compose restart scheduler
 	@echo ""
 	@echo "==================================================================="
 	@echo " セットアップ完了"
@@ -24,7 +25,7 @@ install: ensure-env ## 初期セットアップ（クローン直後の初回の
 	@echo "  backend:    http://localhost:8000"
 	@echo "  frontend:   http://localhost:3000"
 	@echo "  phpMyAdmin: http://localhost:8080"
-	@echo "  MailHog:    http://localhost:8025"
+	@echo "  Mailpit:    http://localhost:8025"
 	@echo ""
 	@echo " frontend は entrypoint が npm install を実行するため、初回起動時"
 	@echo " のみ数分かかります。進行状況は make logs-frontend で確認可能。"
@@ -97,10 +98,10 @@ lintfix: ## Next.js リント（自動修正）
 	docker compose exec frontend npm run lint -- --fix
 
 format: ## Next.js フォーマット（Prettier）
-	docker compose exec frontend npx prettier --write "src/**/*.{ts,tsx,js,jsx,json,css}"
+	docker compose exec frontend npm run format
 
 typecheck: ## Next.js 型チェック（tsc --noEmit）
-	docker compose exec -T frontend npx tsc --noEmit
+	docker compose exec -T frontend npm run typecheck
 
 # --- シェル ---
 shell-backend: ## バックエンドコンテナにログイン

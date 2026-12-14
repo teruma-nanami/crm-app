@@ -32,7 +32,7 @@
 | インフラ             | Docker, Terraform (AWS)                                                                                                                |
 | パッケージマネージャ | npm (frontend), Composer (backend)                                                                                                     |
 | タスクランナー       | Makefile                                                                                                                               |
-| 認証                 | 管理者: Google OAuth（Laravel Socialite）+ メアドホワイトリスト + Sanctum セッション。ユーザー: Laravel Sanctum（メアド + パスワード） |
+| 認証                 | Laravel Sanctum の SPA 認証（メールアドレス＋パスワード、Cookie セッション）。ロールは users.role（管理者・営業・閲覧のみ） |
 
 ---
 

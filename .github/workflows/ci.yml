@@ -26,7 +26,7 @@ jobs:
         image: mysql:8.4
         env:
           MYSQL_ROOT_PASSWORD: root
-          MYSQL_DATABASE: futsuu_db_testing
+          MYSQL_DATABASE: crm_db_testing
           MYSQL_USER: app
           MYSQL_PASSWORD: password
         ports:
@@ -84,7 +84,7 @@ jobs:
           DB_CONNECTION: mysql
           DB_HOST: 127.0.0.1
           DB_PORT: 3306
-          DB_DATABASE: futsuu_db_testing
+          DB_DATABASE: crm_db_testing
           DB_USERNAME: app
           DB_PASSWORD: password
           APP_ENV: testing
@@ -126,4 +126,4 @@ jobs:
         run: npx prettier --check .
 
       - name: TypeScript 型チェック
-        run: npx tsc --noEmit
+        run: npm run typecheck
