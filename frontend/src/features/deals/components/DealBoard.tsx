@@ -14,7 +14,7 @@ import {
   OPEN_DEAL_STAGES,
 } from "@/features/deals/constants";
 import type { BoardCard, BoardColumn } from "@/features/deals/types";
-import { ApiError, ConflictError } from "@/lib/errors";
+import { ApiError } from "@/lib/errors";
 import { cn } from "@/utils/cn";
 import { formatYen } from "@/utils/formatYen";
 
@@ -108,23 +108,20 @@ export function DealBoard({ columns: initial, query }: DealBoardProps) {
         })),
       );
     } catch (error) {
-      setColumns(before);
-      if (error instanceof ConflictError) {
-        showToast(error.message, "error");
-        try {
-          const latest = await fetchDealBoardClient(query);
-          setColumns(latest.data);
-        } catch {
-          showToast(
-            "ボードを取得し直せませんでした。再読み込みしてください",
-            "error",
-          );
-        }
-      } else {
+      // 通信中に別のカードを動かしていても巻き戻らないよう、失敗したら必ずボードを取り直す
+      showToast(
+        error instanceof ApiError
+          ? error.message
+          : "ステージを変更できませんでした。時間をおいてもう一度お試しください",
+        "error",
+      );
+      try {
+        const latest = await fetchDealBoardClient(query);
+        setColumns(latest.data);
+      } catch {
+        setColumns(before);
         showToast(
-          error instanceof ApiError
-            ? error.message
-            : "ステージを変更できませんでした。時間をおいてもう一度お試しください",
+          "ボードを取得し直せませんでした。再読み込みしてください",
           "error",
         );
       }

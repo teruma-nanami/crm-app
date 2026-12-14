@@ -3,6 +3,7 @@
 namespace App\UseCases\Activity;
 
 use App\Interfaces\Repositories\ActivityRepositoryInterface;
+use App\Interfaces\Repositories\DealRepositoryInterface;
 use App\Models\Activity;
 use App\UseCases\Shared\AuditTrail;
 use App\UseCases\Shared\Exceptions\ConflictException;
@@ -14,6 +15,7 @@ class UpdateActivityAction
 {
     public function __construct(
         private readonly ActivityRepositoryInterface $activities,
+        private readonly DealRepositoryInterface $deals,
         private readonly RelationGuard $guard,
         private readonly AuditTrail $audit,
     ) {}
@@ -41,6 +43,10 @@ class UpdateActivityAction
             $newContactId = $contactId !== $activity->contact_id ? $contactId : null;
             $newDealId = $dealId !== $activity->deal_id ? $dealId : null;
             if ($newContactId !== null || $newDealId !== null) {
+                // ロックの順番は 商談 → 担当者（商談の更新と逆順にならないようにする）
+                if ($newDealId !== null) {
+                    $this->deals->lockById($newDealId);
+                }
                 $this->guard->assertNotArchived(null, $newContactId, $newDealId);
                 $this->guard->assertSameCompany($activity->company_id, $newContactId, $newDealId);
             }
