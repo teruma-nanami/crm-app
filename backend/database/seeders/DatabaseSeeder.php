@@ -2,6 +2,8 @@
 
 namespace Database\Seeders;
 
+use App\Enums\UserRole;
+use App\Models\User;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
@@ -11,6 +13,14 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // ログイン用ユーザーは #3 で追加する
+        if (! app()->environment('local')) {
+            return;
+        }
+
+        User::factory()->create([
+            'name' => 'テスト管理者',
+            'email' => 'test@example.com',
+            'role' => UserRole::Admin,
+        ]);
     }
 }
