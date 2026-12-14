@@ -2,12 +2,16 @@
 
 namespace App\Models;
 
+use App\Enums\UserRole;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
+/**
+ * @property UserRole $role
+ */
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
@@ -45,7 +49,7 @@ class User extends Authenticatable
     {
         return [
             'password' => 'hashed',
-            'role' => 'integer',
+            'role' => UserRole::class,
             'is_active' => 'boolean',
             'lock_version' => 'integer',
         ];
