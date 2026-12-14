@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Input } from "@/components/elements/forms/Input";
 import type { Paginated } from "@/components/elements/list/types";
 import { http } from "@/lib/fetch";
@@ -49,9 +49,12 @@ export function EntityPicker({
   const [options, setOptions] = useState<PickerOption[] | null>(null);
   const [open, setOpen] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(-1);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const requestId = useRef(0);
   const listId = `${id}-options`;
+  const activeId =
+    open && activeIndex >= 0 ? `${listId}-${activeIndex}` : undefined;
 
   useEffect(
     () => () => {
@@ -77,6 +80,7 @@ export function EntityPicker({
           ),
         );
         setFailed(false);
+        setActiveIndex(-1);
       }
     } catch {
       if (current === requestId.current) {
@@ -112,9 +116,38 @@ export function EntityPicker({
     }
   }
 
+  function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+    // 変換中の Enter・矢印は IME に任せる
+    if (event.nativeEvent.isComposing) {
+      return;
+    }
+    const count = failed ? 0 : (options?.length ?? 0);
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      if (!open) {
+        setOpen(true);
+      }
+      if (count === 0) {
+        return;
+      }
+      const step = event.key === "ArrowDown" ? 1 : -1;
+      setActiveIndex((current) => (current + step + count) % count);
+    } else if (event.key === "Enter") {
+      // 候補を選ぶとき、フォームは送信しない
+      if (open && options !== null && options[activeIndex] !== undefined) {
+        event.preventDefault();
+        handleSelect(options[activeIndex]);
+      }
+    } else if (event.key === "Escape" && open) {
+      event.preventDefault();
+      setOpen(false);
+    }
+  }
+
   function handleSelect(option: PickerOption) {
     setText(option.name);
     setOpen(false);
+    setActiveIndex(-1);
     onChange(option);
   }
 
@@ -126,6 +159,7 @@ export function EntityPicker({
         role="combobox"
         aria-expanded={open}
         aria-controls={listId}
+        aria-activedescendant={activeId}
         aria-autocomplete="list"
         autoComplete="off"
         placeholder={placeholder}
@@ -135,6 +169,7 @@ export function EntityPicker({
         onChange={(event) => handleChange(event.target.value)}
         onFocus={handleFocus}
         onBlur={handleBlur}
+        onKeyDown={handleKeyDown}
       />
       {open && (
         <ul
@@ -154,19 +189,18 @@ export function EntityPicker({
             <li className="px-3 py-2 text-zinc-500">候補がありません</li>
           )}
           {!failed &&
-            options?.map((option) => (
+            options?.map((option, index) => (
               <li
                 key={option.id}
+                id={`${listId}-${index}`}
                 role="option"
                 aria-selected={option.id === value?.id}
+                onClick={() => handleSelect(option)}
+                className={`cursor-pointer px-3 py-2 hover:bg-primary-50 ${
+                  index === activeIndex ? "bg-primary-50" : ""
+                }`}
               >
-                <button
-                  type="button"
-                  onClick={() => handleSelect(option)}
-                  className="block w-full px-3 py-2 text-left hover:bg-primary-50 focus-visible:bg-primary-50 focus-visible:outline-none"
-                >
-                  {option.name}
-                </button>
+                {option.name}
               </li>
             ))}
         </ul>

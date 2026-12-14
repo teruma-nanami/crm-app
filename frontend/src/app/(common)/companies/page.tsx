@@ -17,7 +17,7 @@ import {
   COMPANY_STATUS,
   COMPANY_STATUS_LABELS,
 } from "@/features/companies/constants";
-import { fetchUsers } from "@/features/users/api/usersServer";
+import { fetchAllUsers } from "@/features/users/api/usersServer";
 import {
   buildQueryString,
   parseListQuery,
@@ -64,13 +64,22 @@ async function CompaniesContent({ searchParams }: CompaniesPageProps) {
   const [companies, departments, users] = await Promise.all([
     fetchCompanies(buildQueryString(params, page)),
     fetchDepartments(),
-    fetchUsers("is_active=1&sort=name"),
+    fetchAllUsers("is_active=1&sort=name"),
   ]);
   // 最後のページより先なら、最後のページへ移す
   if (page > companies.meta.last_page) {
     redirect(
       withQuery(LIST_PATH, buildQueryString(params, companies.meta.last_page)),
     );
+  }
+
+  const ownerOptions = users
+    .filter((user) => user.role !== USER_ROLE.VIEWER)
+    .map((user) => ({ value: user.id, label: user.name }));
+  // 無効化された元担当などが URL にあるときは、選択中として候補へ足す
+  const ownerId = params.owner_id;
+  if (ownerId !== undefined && !ownerOptions.some((o) => o.value === ownerId)) {
+    ownerOptions.push({ value: ownerId, label: "（選択中のユーザー）" });
   }
 
   const filters: FilterField[] = [
@@ -90,9 +99,7 @@ async function CompaniesContent({ searchParams }: CompaniesPageProps) {
       name: "owner_id",
       label: "担当営業",
       allLabel: "すべての担当営業",
-      options: users.data
-        .filter((user) => user.role !== USER_ROLE.VIEWER)
-        .map((user) => ({ value: user.id, label: user.name })),
+      options: ownerOptions,
     },
     {
       type: "select",

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { Button, buttonClassName } from "@/components/elements/Button";
 import { Card } from "@/components/elements/Card";
 import { ConflictAlert } from "@/components/elements/forms/ConflictAlert";
@@ -98,6 +98,9 @@ export function CompanyForm({ company }: CompanyFormProps) {
   const [duplicate, setDuplicate] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
+  const nameRef = useRef(values.name);
+  nameRef.current = values.name;
+
   function update<K extends keyof Values>(name: K, value: Values[K]) {
     setValues((current) => ({ ...current, [name]: value }));
   }
@@ -110,7 +113,11 @@ export function CompanyForm({ company }: CompanyFormProps) {
       return;
     }
     try {
-      setDuplicate(await existsCompanyName(name, company?.id));
+      const exists = await existsCompanyName(name, company?.id);
+      // 確認中に会社名が変わっていたら、古い結果は捨てる
+      if (nameRef.current.trim() === name) {
+        setDuplicate(exists);
+      }
     } catch {
       // 確認に失敗しても入力は続けられる。保存時にサーバーが検証する
       setDuplicate(false);

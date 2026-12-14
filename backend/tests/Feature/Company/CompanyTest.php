@@ -150,7 +150,7 @@ class CompanyTest extends AuthTestCase
             ->assertJsonPath('data.counts.contacts', 0);
     }
 
-    // TC-030
+    // TC-030, TC-221（API 側）
     public function test_担当外の営業は更新・削除・アーカイブできない(): void
     {
         $salesA = $this->createUser(UserRole::Sales, 'a@example.com');
@@ -375,7 +375,6 @@ class CompanyTest extends AuthTestCase
         $this->postJson("/api/companies/{$company->id}/unarchive")->assertForbidden();
     }
 
-    // TC-221（API 側）
     public function test_存在しない企業は404になる(): void
     {
         $this->actingAs($this->createUser(UserRole::Sales));
