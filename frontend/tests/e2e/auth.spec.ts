@@ -64,6 +64,8 @@ test.describe("認証", () => {
 
   for (const redirect of [
     "//evil.example",
+    "/a/..//evil.example",
+    "/./%2F/evil.example",
     "/%5Cevil.example",
     "/%09/evil.example",
     "https://evil.example",

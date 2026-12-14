@@ -2,7 +2,10 @@
 
 namespace Tests\Feature\Auth;
 
+use App\Models\User;
+use App\UseCases\Auth\ChangePasswordAction;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\ValidationException;
 
 class PasswordTest extends AuthTestCase
 {
@@ -94,5 +97,22 @@ class PasswordTest extends AuthTestCase
 
         $this->postLogin('test@example.com', mb_substr($long, 0, 71).'い')->assertStatus(422);
         $this->postLogin('test@example.com', $long)->assertOk();
+    }
+
+    // R1-002：Request の検証後に DB のパスワードが変わっていたら、Action の再照合で 422 になる
+    public function test_検証後にパスワードが変わっていたら_actionで422になる(): void
+    {
+        $user = $this->createUser();
+        $stale = User::find($user->id);
+        $user->forceFill(['password' => 'changed-elsewhere'])->save();
+
+        try {
+            app(ChangePasswordAction::class)($stale, 'password', 'abcd1234');
+            $this->fail('ValidationException が投げられなかった');
+        } catch (ValidationException $e) {
+            $this->assertArrayHasKey('current_password', $e->errors());
+        }
+
+        $this->assertTrue(Hash::check('changed-elsewhere', $user->fresh()->password));
     }
 }

@@ -20,7 +20,12 @@ export function safeRedirect(redirect: string | null | undefined): string {
 
   try {
     const url = new URL(redirect, APP_ORIGIN);
-    if (url.origin !== APP_ORIGIN) {
+    // ドットセグメントの除去で先頭が `//` になる入力（`/a/..//evil.example` など）も、正規化後に拒否する
+    if (
+      url.origin !== APP_ORIGIN ||
+      !url.pathname.startsWith("/") ||
+      url.pathname.startsWith("//")
+    ) {
       return DEFAULT_REDIRECT_PATH;
     }
     return url.pathname + url.search + url.hash;
