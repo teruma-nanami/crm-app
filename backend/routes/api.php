@@ -6,6 +6,7 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\Auth\MeController;
 use App\Http\Controllers\Auth\PasswordController;
+use App\Http\Controllers\CompanySetting\CompanySettingController;
 use App\Http\Controllers\Department\DepartmentController;
 use App\Http\Controllers\User\UserController;
 use Illuminate\Support\Facades\Route;
@@ -20,5 +21,7 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
 
     Route::apiResource('users', UserController::class)->except('destroy');
     Route::apiResource('departments', DepartmentController::class)->except('show');
+    Route::get('/company-settings', [CompanySettingController::class, 'show'])->name('company-settings.show');
+    Route::put('/company-settings', [CompanySettingController::class, 'update'])->name('company-settings.update');
     Route::get('/audit-logs', [AuditLogController::class, 'index'])->name('audit-logs.index');
 });
