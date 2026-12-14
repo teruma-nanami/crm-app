@@ -13,3 +13,8 @@ const FORMATTER = new Intl.DateTimeFormat("ja-JP", {
 export function formatDateTime(iso: string): string {
   return FORMATTER.format(new Date(iso));
 }
+
+/** ISO 8601 の日時を、`datetime-local` の入力欄の値（日本時間の `YYYY-MM-DDTHH:mm`）にする */
+export function toDateTimeLocalValue(iso: string): string {
+  return formatDateTime(iso).slice(0, 16).replace(/\//g, "-").replace(" ", "T");
+}
