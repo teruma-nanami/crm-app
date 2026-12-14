@@ -21,6 +21,11 @@ class AuditTrail
     /** 記録しない項目 */
     private const EXCLUDED_ATTRIBUTES = ['password', 'remember_token', 'lock_version', 'updated_at'];
 
+    /** パスワードが変わったときに、値の代わりに記録する印 */
+    private const PASSWORD_BEFORE_MARK = '（非表示）';
+
+    private const PASSWORD_AFTER_MARK = '（変更）';
+
     /**
      * 記録の対象の Model と、`audit_logs.auditable_type` に入れる種類。
      * 対象を増やす Issue が追記する。
@@ -35,7 +40,8 @@ class AuditTrail
     public function __construct(private readonly AuditLogRepositoryInterface $logs) {}
 
     /**
-     * 記録する項目だけの現在の値。更新の前に取っておき、`updated()`・`stateChanged()` に渡す。
+     * 記録する項目の現在の値。更新の前に取っておき、`updated()`・`stateChanged()` に渡す。
+     * パスワードのハッシュだけは、変わったかどうかの判定のために含める（記録はしない）。
      *
      * @return array<string, mixed>
      */
@@ -43,7 +49,7 @@ class AuditTrail
     {
         $values = [];
         foreach (array_keys($model->getAttributes()) as $key) {
-            if (in_array($key, self::EXCLUDED_ATTRIBUTES, true)) {
+            if ($key !== 'password' && in_array($key, self::EXCLUDED_ATTRIBUTES, true)) {
                 continue;
             }
             $values[$key] = $this->normalize($model->getAttribute($key));
@@ -54,7 +60,7 @@ class AuditTrail
 
     public function created(Model $model): void
     {
-        $this->record(AuditAction::Created, $model, null, $this->snapshot($model));
+        $this->record(AuditAction::Created, $model, null, $this->withoutPassword($this->snapshot($model)));
     }
 
     /**
@@ -67,7 +73,7 @@ class AuditTrail
 
     public function deleted(Model $model): void
     {
-        $this->record(AuditAction::Deleted, $model, $this->snapshot($model), null);
+        $this->record(AuditAction::Deleted, $model, $this->withoutPassword($this->snapshot($model)), null);
     }
 
     /**
@@ -87,7 +93,7 @@ class AuditTrail
 
         $changedBefore = [];
         $changedAfter = [];
-        foreach ($after as $key => $value) {
+        foreach ($this->withoutPassword($after) as $key => $value) {
             if (array_key_exists($key, $before) && $before[$key] === $value) {
                 continue;
             }
@@ -95,7 +101,13 @@ class AuditTrail
             $changedAfter[$key] = $value;
         }
 
-        // 記録する項目が変わっていない（パスワードだけの変更など）場合は残さない
+        // パスワードは値を残さず、変わったことだけを印で記録する
+        if (($before['password'] ?? null) !== ($after['password'] ?? null)) {
+            $changedBefore['password'] = self::PASSWORD_BEFORE_MARK;
+            $changedAfter['password'] = self::PASSWORD_AFTER_MARK;
+        }
+
+        // 記録する項目もパスワードも変わっていない場合は残さない
         if ($changedAfter === []) {
             return;
         }
@@ -120,6 +132,17 @@ class AuditTrail
             $after,
             Auth::id() === null ? null : (string) Auth::id(),
         );
+    }
+
+    /**
+     * @param  array<string, mixed>  $snapshot
+     * @return array<string, mixed>
+     */
+    private function withoutPassword(array $snapshot): array
+    {
+        unset($snapshot['password']);
+
+        return $snapshot;
     }
 
     private function normalize(mixed $value): mixed

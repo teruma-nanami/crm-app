@@ -26,6 +26,7 @@ export const AUDIT_FIELD_LABELS: Record<string, string> = {
   id: "ID",
   name: "名称",
   email: "メールアドレス",
+  password: "パスワード",
   role: "ロール",
   department_id: "部署ID",
   is_active: "有効",

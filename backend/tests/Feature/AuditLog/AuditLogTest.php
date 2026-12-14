@@ -36,7 +36,8 @@ class AuditLogTest extends AuthTestCase
         ])->assertCreated();
 
         $logs = $this->getJson('/api/audit-logs')->assertOk();
-        $this->assertStringNotContainsString('password', $logs->getContent());
+        $this->assertStringNotContainsString('argon', $logs->getContent());
+        $this->assertStringNotContainsString('new-password', $logs->getContent());
         $this->assertStringNotContainsString('remember_token', $logs->getContent());
         $this->assertStringNotContainsString('lock_version', $logs->getContent());
         $this->assertStringNotContainsString('secret-password', $logs->getContent());
@@ -45,8 +46,8 @@ class AuditLogTest extends AuthTestCase
         $this->assertSame($admin->id, $updated->user_id);
         $this->assertSame('user', $updated->auditable_type);
         $this->assertSame($sales->id, $updated->auditable_id);
-        $this->assertSame(['name' => $sales->name], $updated->before);
-        $this->assertSame(['name' => '変更後の名前'], $updated->after);
+        $this->assertSame(['name' => $sales->name, 'password' => '（非表示）'], $updated->before);
+        $this->assertSame(['name' => '変更後の名前', 'password' => '（変更）'], $updated->after);
     }
 
     public function test_作成は変更後の値だけを記録し部署の変更前後も記録する(): void
@@ -86,7 +87,7 @@ class AuditLogTest extends AuthTestCase
         $this->assertSame(['role' => 3, 'is_active' => false], $log->after);
     }
 
-    public function test_記録する項目が変わらない更新では履歴を残さない(): void
+    public function test_パスワードだけの変更は値を伏せた印つきで1件残る(): void
     {
         $admin = $this->createUser();
         $sales = $this->createUser(UserRole::Sales, 'sales@example.com');
@@ -99,6 +100,28 @@ class AuditLogTest extends AuthTestCase
             'department_id' => null,
             'is_active' => true,
             'password' => 'new-password',
+            'lock_version' => 0,
+        ])->assertOk();
+
+        $log = AuditLog::query()->sole();
+        $this->assertSame(['password' => '（非表示）'], $log->before);
+        $this->assertSame(['password' => '（変更）'], $log->after);
+        $this->assertStringNotContainsString('argon', (string) json_encode($log->getAttributes()));
+        $this->assertStringNotContainsString('new-password', (string) json_encode($log->getAttributes()));
+    }
+
+    public function test_記録しない項目だけが変わる更新では履歴を残さない(): void
+    {
+        $admin = $this->createUser();
+        $sales = $this->createUser(UserRole::Sales, 'sales@example.com');
+        $this->actingAs($admin);
+
+        $this->putJson("/api/users/{$sales->id}", [
+            'name' => $sales->name,
+            'email' => $sales->email,
+            'role' => $sales->role->value,
+            'department_id' => null,
+            'is_active' => true,
             'lock_version' => 0,
         ])->assertOk();
 

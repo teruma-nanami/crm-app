@@ -21,6 +21,16 @@ const ID_PATTERN = /^[0-9A-Za-z]{26}$/;
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const PAGE_PATTERN = /^[1-9]\d{0,8}$/;
 
+/** `YYYY-MM-DD` で、実在する日付か（`2026-02-31` は不可） */
+function isExistingDate(value: string): boolean {
+  if (!DATE_PATTERN.test(value)) {
+    return false;
+  }
+  const date = new Date(`${value}T00:00:00Z`);
+
+  return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(value);
+}
+
 function isValid(spec: FieldSpec, value: string): boolean {
   switch (spec.kind) {
     case "text":
@@ -28,7 +38,7 @@ function isValid(spec: FieldSpec, value: string): boolean {
     case "id":
       return ID_PATTERN.test(value);
     case "date":
-      return DATE_PATTERN.test(value);
+      return isExistingDate(value);
     case "enum":
       return spec.values.includes(value);
   }

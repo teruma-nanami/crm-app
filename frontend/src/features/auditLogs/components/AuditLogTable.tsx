@@ -66,8 +66,14 @@ const COLUMNS: Column<AuditLogRow>[] = [
   {
     key: "auditable_type",
     header: "対象",
-    cell: (log) =>
-      AUDITABLE_TYPE_LABELS[log.auditable_type] ?? log.auditable_type,
+    cell: (log) => (
+      <>
+        {AUDITABLE_TYPE_LABELS[log.auditable_type] ?? log.auditable_type}
+        <span className="block text-xs text-zinc-500 break-all">
+          {log.auditable_id}
+        </span>
+      </>
+    ),
   },
   { key: "changes", header: "変更内容", cell: (log) => <Changes log={log} /> },
 ];
