@@ -24,8 +24,8 @@
 
 | 項目 | 値 |
 | --- | --- |
-| ベースカラー | 未設定 |
-| Tailwind のパレット名 | 未設定 |
+| ベースカラー | インディゴ（落ち着いた青紫） |
+| Tailwind のパレット名 | `indigo` |
 
 - ベースカラーは Tailwind の既定パレット（`indigo`・`emerald`・`sky`・`rose`・`violet`・`amber` など）から選ぶ。独自の色コードは使わない。
 - `globals.css` の `@theme inline` で、選んだパレットを `primary` という名前に割り当てる。画面のコードではパレット名を直接書かず、`primary-600` のように書く。
