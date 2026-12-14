@@ -45,16 +45,17 @@ class CompanyRepository implements CompanyRepositoryInterface
 
     public function referenceCounts(Company $company): array
     {
-        // 商談などの表がまだないため、担当者・活動メモだけを数える（後続の Issue が表を作るたびに追加する）
+        // 見積などの表がまだないため、担当者・商談・活動メモだけを数える（後続の Issue が表を作るたびに追加する）
         return [
             'contacts' => $company->contacts()->count(),
+            'deals' => $company->deals()->count(),
             'activities' => $company->activities()->count(),
         ];
     }
 
     public function withOwner(Company $company): Company
     {
-        return $company->load('owner')->loadCount(['contacts', 'activities']);
+        return $company->load('owner')->loadCount(['contacts', 'deals', 'activities']);
     }
 
     public function paginate(array $filters, ?string $sort): LengthAwarePaginator
