@@ -4,6 +4,7 @@ namespace App\UseCases\Shared;
 
 use App\Enums\AuditAction;
 use App\Interfaces\Repositories\AuditLogRepositoryInterface;
+use App\Models\CompanySetting;
 use App\Models\Department;
 use App\Models\User;
 use BackedEnum;
@@ -35,6 +36,7 @@ class AuditTrail
     private const AUDITABLE_TYPES = [
         User::class => 'user',
         Department::class => 'department',
+        CompanySetting::class => 'company_setting',
     ];
 
     public function __construct(private readonly AuditLogRepositoryInterface $logs) {}
