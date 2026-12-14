@@ -22,6 +22,8 @@ export const AUDITABLE_TYPE_LABELS: Record<string, string> = {
   department: "部署",
   company_setting: "自社情報",
   company: "企業",
+  contact: "担当者",
+  activity: "活動メモ",
 };
 
 /** 変更内容に出す項目名 */
@@ -43,6 +45,15 @@ export const AUDIT_FIELD_LABELS: Record<string, string> = {
   status: "区分",
   owner_id: "担当営業ID",
   memo: "メモ",
+  company_id: "企業ID",
+  department: "部署",
+  title: "役職",
+  contact_id: "担当者ID",
+  deal_id: "商談ID",
+  user_id: "記録した人ID",
+  type: "種類",
+  occurred_at: "日時",
+  content: "内容",
   archived_at: "アーカイブ日時",
   created_at: "作成日時",
 };
