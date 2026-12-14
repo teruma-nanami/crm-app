@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Activity\ActivityController;
 use App\Http\Controllers\AuditLog\AuditLogController;
 use App\Http\Controllers\Auth\BadgesController;
 use App\Http\Controllers\Auth\LoginController;
@@ -8,6 +9,7 @@ use App\Http\Controllers\Auth\MeController;
 use App\Http\Controllers\Auth\PasswordController;
 use App\Http\Controllers\Company\CompanyController;
 use App\Http\Controllers\CompanySetting\CompanySettingController;
+use App\Http\Controllers\Contact\ContactController;
 use App\Http\Controllers\Department\DepartmentController;
 use App\Http\Controllers\Notification\NotificationController;
 use App\Http\Controllers\User\UserController;
@@ -27,6 +29,12 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
     Route::post('/companies/{company}/archive', [CompanyController::class, 'archive'])->name('companies.archive');
     Route::post('/companies/{company}/unarchive', [CompanyController::class, 'unarchive'])->name('companies.unarchive');
     Route::apiResource('companies', CompanyController::class);
+    Route::get('/companies/{company}/contacts', [ContactController::class, 'indexByCompany'])->name('companies.contacts.index');
+    Route::get('/companies/{company}/activities', [ActivityController::class, 'indexByCompany'])->name('companies.activities.index');
+    Route::post('/contacts/{contact}/archive', [ContactController::class, 'archive'])->name('contacts.archive');
+    Route::post('/contacts/{contact}/unarchive', [ContactController::class, 'unarchive'])->name('contacts.unarchive');
+    Route::apiResource('contacts', ContactController::class);
+    Route::apiResource('activities', ActivityController::class)->only(['store', 'update', 'destroy'])->whereNumber('activity');
     Route::get('/company-settings', [CompanySettingController::class, 'show'])->name('company-settings.show');
     Route::put('/company-settings', [CompanySettingController::class, 'update'])->name('company-settings.update');
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
