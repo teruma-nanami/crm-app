@@ -4,10 +4,12 @@ namespace Tests\Feature\Activity;
 
 use App\Enums\ActivityType;
 use App\Enums\CompanyStatus;
+use App\Enums\DealStage;
 use App\Enums\UserRole;
 use App\Models\Activity;
 use App\Models\Company;
 use App\Models\Contact;
+use App\Models\Deal;
 use App\Models\User;
 use Tests\Feature\Auth\AuthTestCase;
 
@@ -22,6 +24,21 @@ class ActivityTest extends AuthTestCase
             'name' => '株式会社テスト',
             'status' => CompanyStatus::Prospect,
             'owner_id' => $owner->id,
+            ...$attributes,
+        ])->refresh();
+    }
+
+    /**
+     * @param  array<string, mixed>  $attributes
+     */
+    private function createDeal(Company $company, User $owner, array $attributes = []): Deal
+    {
+        return Deal::query()->create([
+            'company_id' => $company->id,
+            'owner_id' => $owner->id,
+            'name' => '新規導入',
+            'amount' => 100000,
+            'stage' => DealStage::Proposal,
             ...$attributes,
         ])->refresh();
     }
@@ -149,7 +166,7 @@ class ActivityTest extends AuthTestCase
         $this->postJson('/api/activities', $this->payload($company))->assertForbidden();
     }
 
-    // TC-204c（活動メモ：担当者の部分。商談の部分は商談の表ができる #9 で確かめる）
+    // TC-204c（担当者の部分）
     public function test_別の企業の担当者は指定できない(): void
     {
         $sales = $this->createUser(UserRole::Sales);
@@ -173,6 +190,33 @@ class ActivityTest extends AuthTestCase
             ->assertJsonPath('data.contact.id', $contactX->id);
     }
 
+    // TC-204c（商談の部分）
+    public function test_別の企業の商談は指定できない(): void
+    {
+        $sales = $this->createUser(UserRole::Sales);
+        $companyX = $this->createCompany($sales, ['name' => 'X社']);
+        $companyY = $this->createCompany($sales, ['name' => 'Y社']);
+        $dealY = $this->createDeal($companyY, $sales);
+        $dealX = $this->createDeal($companyX, $sales);
+        $activity = $this->createActivity($companyX, $sales);
+        $this->actingAs($sales);
+
+        $this->postJson('/api/activities', $this->payload($companyX, ['deal_id' => $dealY->id]))
+            ->assertStatus(422)
+            ->assertJsonValidationErrors('deal_id');
+        $this->putJson("/api/activities/{$activity->id}", [...$this->payload($companyX, ['deal_id' => $dealY->id]), 'lock_version' => 0])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors('deal_id');
+        $this->assertDatabaseCount('activities', 1);
+
+        $this->postJson('/api/activities', $this->payload($companyX, ['deal_id' => $dealX->id]))
+            ->assertCreated()
+            ->assertJsonPath('data.deal.id', $dealX->id);
+        $this->putJson("/api/activities/{$activity->id}", [...$this->payload($companyX, ['deal_id' => $dealX->id]), 'lock_version' => 0])
+            ->assertOk()
+            ->assertJsonPath('data.deal.name', '新規導入');
+    }
+
     public function test_更新で企業は変わらない(): void
     {
         $sales = $this->createUser(UserRole::Sales);
@@ -186,18 +230,22 @@ class ActivityTest extends AuthTestCase
         $this->assertSame($companyX->id, $activity->refresh()->company_id);
     }
 
-    // TC-204d（活動メモ側）
+    // TC-204d（活動メモ側。商談を含む）
     public function test_アーカイブした担当者とアーカイブした企業は新しく関連づけられない(): void
     {
         $sales = $this->createUser(UserRole::Sales);
         $company = $this->createCompany($sales);
         $archivedContact = Contact::query()->create(['company_id' => $company->id, 'name' => 'A', 'archived_at' => now()]);
         $archivedCompany = $this->createCompany($sales, ['name' => '休眠社', 'archived_at' => now()]);
+        $archivedDeal = $this->createDeal($company, $sales, ['archived_at' => now()]);
         $this->actingAs($sales);
 
         $this->postJson('/api/activities', $this->payload($company, ['contact_id' => $archivedContact->id]))
             ->assertStatus(422)
             ->assertJsonValidationErrors('contact_id');
+        $this->postJson('/api/activities', $this->payload($company, ['deal_id' => $archivedDeal->id]))
+            ->assertStatus(422)
+            ->assertJsonValidationErrors('deal_id');
         $this->postJson('/api/activities', $this->payload($archivedCompany))
             ->assertStatus(422)
             ->assertJsonValidationErrors('company_id');
