@@ -6,6 +6,7 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\Auth\MeController;
 use App\Http\Controllers\Auth\PasswordController;
+use App\Http\Controllers\Company\CompanyController;
 use App\Http\Controllers\CompanySetting\CompanySettingController;
 use App\Http\Controllers\Department\DepartmentController;
 use App\Http\Controllers\Notification\NotificationController;
@@ -22,6 +23,10 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
 
     Route::apiResource('users', UserController::class)->except('destroy');
     Route::apiResource('departments', DepartmentController::class)->except('show');
+    Route::get('/companies/duplicates', [CompanyController::class, 'duplicates'])->name('companies.duplicates');
+    Route::post('/companies/{company}/archive', [CompanyController::class, 'archive'])->name('companies.archive');
+    Route::post('/companies/{company}/unarchive', [CompanyController::class, 'unarchive'])->name('companies.unarchive');
+    Route::apiResource('companies', CompanyController::class);
     Route::get('/company-settings', [CompanySettingController::class, 'show'])->name('company-settings.show');
     Route::put('/company-settings', [CompanySettingController::class, 'update'])->name('company-settings.update');
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
