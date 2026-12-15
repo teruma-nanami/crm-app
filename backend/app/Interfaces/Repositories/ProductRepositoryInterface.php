@@ -15,6 +15,14 @@ interface ProductRepositoryInterface
     public function lockById(string $id): Product;
 
     /**
+     * 複数の商品を ID の昇順でロックして取り直す（受注・キャンセルの用。ADR 4）。商品の ID をキーにして返す。
+     *
+     * @param  list<string>  $ids
+     * @return Collection<string, Product>
+     */
+    public function lockByIds(array $ids): Collection;
+
+    /**
      * 商品を作る（在庫数0・`lock_version` の初期値を含む行を返す）。
      *
      * @param  array<string, mixed>  $attributes
@@ -40,7 +48,6 @@ interface ProductRepositoryInterface
 
     /**
      * 削除を止める参照の件数（表名 → 件数）。判断は Action が行う。
-     * 受注明細の表を作る Issue（#12）が、ここへ追加する。
      *
      * @return array<string, int>
      */
