@@ -26,7 +26,7 @@
 
 ### 日常の開発フロー（新機能・修正・改善のたびに）
 
-`/issue`の後は`/auto-dev`を実行し、`/analyze`から`develop`へのマージまでを1 Issueずつ自動実行する（Issueごとに新しい会話で`/auto-dev`。`.claude/skills/auto-dev/SKILL.md`）。`/analyze`は、方針が未記録のIssueをまとめて作り、Codexレビューを1回だけ行う（`/auto-plan`では起票直後に全Issue分を作成する）。`/implement`以降はIssueごとに進める。`/auto-dev`の中では、`/review`・`/refactor`の指摘の採否をリーダーが判断し、実装・動作確認はdeveloperが行う。
+`/issue`の後は`/auto-dev`を実行し、`/analyze`から`develop`へのマージまでを自動実行する。`/auto-dev`を1回実行すると、Issueごとに新しい会話を自動で起動して全Issueをマージまで進める（`.claude/skills/auto-dev/SKILL.md`）。`/analyze`は、方針が未記録のIssueをまとめて作り、Codexレビューを1回だけ行う（`/auto-plan`では起票直後に全Issue分を作成する）。`/implement`以降はIssueごとに進める。`/auto-dev`の中では、`/review`・`/refactor`の指摘の採否をリーダーが判断し、実装・動作確認はdeveloperが行う。
 
 ```text
 /make-docs
