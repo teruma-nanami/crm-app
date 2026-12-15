@@ -46,9 +46,10 @@ class ProductRepository implements ProductRepositoryInterface
 
     public function referenceCounts(Product $product): array
     {
-        // 見積明細・受注明細の表がまだないため、在庫の増減履歴だけを数える（後続の Issue が表を作るたびに追加する）
+        // 受注明細の表がまだないため、在庫の増減履歴・見積明細だけを数える（後続の Issue が表を作るたびに追加する）
         return [
             'stock_movements' => $product->stockMovements()->count(),
+            'quote_items' => $product->quoteItems()->count(),
         ];
     }
 
