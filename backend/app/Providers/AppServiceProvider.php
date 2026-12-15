@@ -10,6 +10,8 @@ use App\Interfaces\Repositories\CompanySettingRepositoryInterface;
 use App\Interfaces\Repositories\ContactRepositoryInterface;
 use App\Interfaces\Repositories\DealRepositoryInterface;
 use App\Interfaces\Repositories\DepartmentRepositoryInterface;
+use App\Interfaces\Repositories\ProductRepositoryInterface;
+use App\Interfaces\Repositories\StockMovementRepositoryInterface;
 use App\Interfaces\Repositories\UserRepositoryInterface;
 use App\Repositories\ActivityRepository;
 use App\Repositories\AppNotificationRepository;
@@ -19,6 +21,8 @@ use App\Repositories\CompanySettingRepository;
 use App\Repositories\ContactRepository;
 use App\Repositories\DealRepository;
 use App\Repositories\DepartmentRepository;
+use App\Repositories\ProductRepository;
+use App\Repositories\StockMovementRepository;
 use App\Repositories\UserRepository;
 use Illuminate\Support\ServiceProvider;
 
@@ -34,6 +38,8 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(CompanyRepositoryInterface::class, CompanyRepository::class);
         $this->app->bind(ContactRepositoryInterface::class, ContactRepository::class);
         $this->app->bind(DealRepositoryInterface::class, DealRepository::class);
+        $this->app->bind(ProductRepositoryInterface::class, ProductRepository::class);
+        $this->app->bind(StockMovementRepositoryInterface::class, StockMovementRepository::class);
         $this->app->bind(ActivityRepositoryInterface::class, ActivityRepository::class);
         $this->app->bind(CompanySettingRepositoryInterface::class, CompanySettingRepository::class);
         $this->app->bind(AuditLogRepositoryInterface::class, AuditLogRepository::class);

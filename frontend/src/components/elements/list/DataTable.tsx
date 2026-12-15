@@ -23,6 +23,8 @@ type DataTableProps<T> = {
   caption: string;
   /** 0件のときに表の代わりに出す表示 */
   emptyState: ReactNode;
+  /** 行の強調など、行ごとに足すクラス（表の行・カードの両方に付く） */
+  rowClassName?: (row: T) => string | undefined;
 };
 
 type SortDirection = "ascending" | "descending" | "none";
@@ -55,6 +57,7 @@ export function DataTable<T>({
   getRowKey,
   caption,
   emptyState,
+  rowClassName,
 }: DataTableProps<T>) {
   const { get, update } = useListQuery();
   const sort = get("sort");
@@ -108,7 +111,7 @@ export function DataTable<T>({
           </thead>
           <tbody className="divide-y divide-zinc-200">
             {rows.map((row) => (
-              <tr key={getRowKey(row)}>
+              <tr key={getRowKey(row)} className={rowClassName?.(row)}>
                 {columns.map((column) => (
                   <td key={column.key} className="px-4 py-3 align-middle">
                     {column.cell(row)}
@@ -123,7 +126,11 @@ export function DataTable<T>({
         {rows.map((row) => (
           <li
             key={getRowKey(row)}
-            className="rounded-xl border border-zinc-200 bg-white p-4 shadow-sm"
+            className={cn(
+              "rounded-xl border border-zinc-200 p-4 shadow-sm",
+              // 背景クラスが重ならないよう、強調の指定があるときは白にしない
+              rowClassName?.(row) ?? "bg-white",
+            )}
           >
             <div className="text-base font-semibold">{primary.cell(row)}</div>
             <dl className="mt-3 space-y-2 text-sm">

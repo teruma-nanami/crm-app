@@ -1,7 +1,7 @@
 import type { ComponentProps } from "react";
 import { cn } from "@/utils/cn";
 
-type BadgeTone = "primary" | "success" | "neutral";
+type BadgeTone = "primary" | "success" | "danger" | "neutral";
 
 type BadgeProps = ComponentProps<"span"> & {
   tone?: BadgeTone;
@@ -10,6 +10,7 @@ type BadgeProps = ComponentProps<"span"> & {
 const TONES: Record<BadgeTone, string> = {
   primary: "bg-primary-50 text-primary-700",
   success: "bg-emerald-50 text-emerald-700",
+  danger: "bg-red-100 text-red-700",
   neutral: "bg-zinc-100 text-zinc-600",
 };
 
