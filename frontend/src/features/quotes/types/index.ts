@@ -59,6 +59,8 @@ export type QuoteDetail = {
   company: { id: string; name: string };
   owner: { id: string; name: string };
   items: QuoteItem[];
+  /** この見積から作った受注（なければ null） */
+  order: { id: string; number: string } | null;
   /** 同じ番号の版の一覧（版の昇順） */
   versions: { id: string; number: string; version: number; status: number }[];
   lock_version: number;
@@ -68,6 +70,7 @@ export type QuoteDetail = {
     delete: boolean;
     submit: boolean;
     revise: boolean;
+    order: boolean;
     pdf: boolean;
   };
 };
