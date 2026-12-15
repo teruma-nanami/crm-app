@@ -5,6 +5,7 @@ namespace App\Http\Resources\Deal;
 use App\Enums\DealStage;
 use App\Http\Resources\Activity\IndexActivityResource;
 use App\Http\Resources\Concerns\WithAbilities;
+use App\Http\Resources\Quote\IndexQuoteResource;
 use App\Models\Deal;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -14,7 +15,7 @@ class ShowDealResource extends JsonResource
     use WithAbilities;
 
     /**
-     * 見積の一覧・タスクは、それぞれの表を作る Issue（#11・#16）で追加する。活動メモは直近の分だけ載せる。
+     * タスクは、表を作る Issue（#16）で追加する。見積は旧版を含めて載せる。活動メモは直近の分だけ載せる。
      *
      * @return array<string, mixed>
      */
@@ -47,6 +48,9 @@ class ShowDealResource extends JsonResource
             'archived_at' => $deal->archived_at?->toIso8601String(),
             'lock_version' => $deal->lock_version,
             'updated_at' => $deal->updated_at->toIso8601String(),
+            'quotes' => $deal->relationLoaded('quotes')
+                ? IndexQuoteResource::collection($deal->quotes)->resolve($request)
+                : [],
             'activities' => $deal->relationLoaded('activities')
                 ? IndexActivityResource::collection($deal->activities)->resolve($request)
                 : [],
