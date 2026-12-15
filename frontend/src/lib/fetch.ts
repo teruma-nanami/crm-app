@@ -11,6 +11,8 @@ type HttpMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 type HttpOptions = {
   method?: HttpMethod;
   body?: unknown;
+  /** 成功した応答の読み方。ファイルのダウンロードでは `blob`（既定は JSON） */
+  responseType?: "json" | "blob";
 };
 
 function readXsrfToken(): string {
@@ -33,10 +35,11 @@ async function fetchCsrfCookie(): Promise<void> {
  * ブラウザから API を呼ぶ（Sanctum の SPA 認証）。
  * 更新系は先に CSRF の Cookie を取り、`X-XSRF-TOKEN` を付ける。
  * 401 はログイン画面へ移す。それ以外の失敗は `ApiError` を投げる。
+ * `responseType: "blob"` のときは、成功した応答を `Blob` で返す。
  */
 export async function http<T>(
   path: string,
-  { method = "GET", body }: HttpOptions = {},
+  { method = "GET", body, responseType = "json" }: HttpOptions = {},
 ): Promise<T> {
   const headers: Record<string, string> = { Accept: "application/json" };
 
@@ -71,6 +74,10 @@ export async function http<T>(
   }
   if (response.status === 204) {
     return undefined as T;
+  }
+
+  if (responseType === "blob") {
+    return (await response.blob()) as T;
   }
 
   // 呼び出し側が型 T を指定する（API 仕様どおりの形を前提にする）
