@@ -12,10 +12,9 @@ class ShowCompanyResource extends JsonResource
     use WithAbilities;
 
     /**
-     * 各タブの件数のうち、まだ表がないもの。関連の表を作る Issue（#11〜#15）が、それぞれ実際の件数に置き換える。
+     * 各タブの件数のうち、まだ表がないもの。関連の表を作る Issue（#12〜#15）が、それぞれ実際の件数に置き換える。
      */
     private const TAB_COUNTS = [
-        'quotes' => 0,
         'orders' => 0,
         'invoices' => 0,
         'tasks' => 0,
@@ -56,6 +55,7 @@ class ShowCompanyResource extends JsonResource
                 'contacts' => $company->contacts_count ?? 0,
                 'deals' => $company->deals_count ?? 0,
                 'activities' => $company->activities_count ?? 0,
+                'quotes' => $company->quotes_count ?? 0,
                 ...self::TAB_COUNTS,
             ],
             'can' => $can,
