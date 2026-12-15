@@ -27,6 +27,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property int|null $contacts_count
  * @property int|null $activities_count
  * @property int|null $deals_count
+ * @property int|null $quotes_count
  */
 class Company extends Model
 {
@@ -94,6 +95,14 @@ class Company extends Model
     public function deals(): HasMany
     {
         return $this->hasMany(Deal::class);
+    }
+
+    /**
+     * @return HasMany<Quote, $this>
+     */
+    public function quotes(): HasMany
+    {
+        return $this->hasMany(Quote::class);
     }
 
     /**
