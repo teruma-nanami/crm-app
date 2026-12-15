@@ -1,4 +1,5 @@
 import { USER_ROLE_LABELS } from "@/constants/userRole";
+import { ORDER_STATUS_LABELS } from "@/features/orders/constants";
 import { QUOTE_STATUS_LABELS } from "@/features/quotes/constants";
 import { COMPANY_STATUS_LABELS } from "@/features/companies/constants";
 import {
@@ -32,6 +33,7 @@ export const AUDITABLE_TYPE_LABELS: Record<string, string> = {
   deal: "商談",
   product: "商品",
   quote: "見積",
+  order: "受注",
 };
 
 /** 変更内容に出す項目名 */
@@ -89,6 +91,9 @@ export const AUDIT_FIELD_LABELS: Record<string, string> = {
   customer_postal_code: "相手先の郵便番号",
   customer_address: "相手先の住所",
   issuer_snapshot: "自社情報",
+  quote_id: "見積ID",
+  ordered_on: "受注日",
+  cancelled_at: "キャンセル日時",
 };
 
 /** 変更内容に出す値の表示。値の意味がある項目（ロール・有効）は日本語にする */
@@ -106,6 +111,9 @@ export function formatAuditValue(
   if (key === "status" && typeof value === "number") {
     if (auditableType === "quote") {
       return QUOTE_STATUS_LABELS[value] ?? String(value);
+    }
+    if (auditableType === "order") {
+      return ORDER_STATUS_LABELS[value] ?? String(value);
     }
     return COMPANY_STATUS_LABELS[value] ?? String(value);
   }
