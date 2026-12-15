@@ -10,6 +10,8 @@ import { buildQueryString, withQuery } from "@/utils/listQuery";
 export type PickerOption = {
   id: string;
   name: string;
+  /** 商品を選ぶとき、単価の初期値に使う */
+  unit_price?: number;
 };
 
 /** 一覧 API の行（`PickerOption` に加えて、絞り込みに使う値を持つことがある） */
@@ -76,7 +78,10 @@ export function EntityPicker({
       if (current === requestId.current) {
         setOptions(
           (isSelectable ? result.data.filter(isSelectable) : result.data).map(
-            ({ id, name }) => ({ id, name }),
+            ({ id, name, unit_price: unitPrice }) =>
+              unitPrice === undefined
+                ? { id, name }
+                : { id, name, unit_price: unitPrice },
           ),
         );
         setFailed(false);
