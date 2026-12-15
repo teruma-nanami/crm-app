@@ -51,9 +51,10 @@ class DealRepository implements DealRepositoryInterface
 
     public function referenceCounts(Deal $deal): array
     {
-        // 見積・受注・タスクの表がまだないため、活動メモだけを数える（後続の Issue が表を作るたびに追加する）
+        // 受注・タスクの表がまだないため、活動メモ・見積だけを数える（後続の Issue が表を作るたびに追加する）
         return [
             'activities' => $deal->activities()->count(),
+            'quotes' => $deal->quotes()->count(),
         ];
     }
 
@@ -63,6 +64,10 @@ class DealRepository implements DealRepositoryInterface
             'company',
             'contact',
             'owner',
+            'quotes' => fn ($query) => $query
+                ->with(['company', 'deal', 'owner'])
+                ->orderByDesc('created_at')
+                ->orderBy('id'),
             'activities' => fn ($query) => $query
                 ->with(['user', 'contact', 'deal'])
                 ->orderByDesc('occurred_at')
