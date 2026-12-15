@@ -11,6 +11,7 @@ use App\Models\Contact;
 use App\Models\Deal;
 use App\Models\Department;
 use App\Models\Product;
+use App\Models\Quote;
 use App\Models\User;
 use BackedEnum;
 use Carbon\CarbonInterface;
@@ -47,6 +48,7 @@ class AuditTrail
         Activity::class => 'activity',
         Deal::class => 'deal',
         Product::class => 'product',
+        Quote::class => 'quote',
     ];
 
     public function __construct(private readonly AuditLogRepositoryInterface $logs) {}
@@ -76,11 +78,12 @@ class AuditTrail
     }
 
     /**
-     * @param  array<string, mixed>  $before  更新前の `snapshot()`
+     * @param  array<string, mixed>  $before  更新前の `snapshot()`（Model の属性以外の項目を比べるときは、その項目を足したもの）
+     * @param  array<string, mixed>  $afterExtra  更新後の、Model の属性以外の項目（見積の明細など）
      */
-    public function updated(Model $model, array $before): void
+    public function updated(Model $model, array $before, array $afterExtra = []): void
     {
-        $this->recordDifference(AuditAction::Updated, $model, $before);
+        $this->recordDifference(AuditAction::Updated, $model, $before, $afterExtra);
     }
 
     public function deleted(Model $model): void
@@ -98,10 +101,11 @@ class AuditTrail
 
     /**
      * @param  array<string, mixed>  $before
+     * @param  array<string, mixed>  $afterExtra
      */
-    private function recordDifference(AuditAction $action, Model $model, array $before): void
+    private function recordDifference(AuditAction $action, Model $model, array $before, array $afterExtra = []): void
     {
-        $after = $this->snapshot($model);
+        $after = [...$this->snapshot($model), ...$afterExtra];
 
         $changedBefore = [];
         $changedAfter = [];

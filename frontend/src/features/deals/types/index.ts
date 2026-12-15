@@ -1,4 +1,5 @@
 import type { ActivityRow } from "@/features/activities/types";
+import type { QuoteRow } from "@/features/quotes/types";
 
 /** `GET /api/deals`・企業の商談タブの1行 */
 export type DealRow = {
@@ -32,6 +33,8 @@ export type DealDetail = {
   archived_at: string | null;
   lock_version: number;
   updated_at: string;
+  /** 見積（旧版を含む。詳細だけに入る） */
+  quotes: QuoteRow[];
   /** 直近の活動メモ（詳細だけに入る） */
   activities: ActivityRow[];
   can: {

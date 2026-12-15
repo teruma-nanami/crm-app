@@ -1,8 +1,9 @@
-import { NotebookPen } from "lucide-react";
+import { FileText, NotebookPen, Plus } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Badge } from "@/components/elements/Badge";
+import { buttonClassName } from "@/components/elements/Button";
 import { Card } from "@/components/elements/Card";
 import { EmptyState } from "@/components/elements/EmptyState";
 import { ListSkeleton } from "@/components/elements/list/ListSkeleton";
@@ -10,6 +11,7 @@ import { ActivityItem } from "@/features/activities/components/ActivityItem";
 import { fetchDeal } from "@/features/deals/api/dealsServer";
 import { DealActions } from "@/features/deals/components/DealActions";
 import { DealStageProgress } from "@/features/deals/components/DealStageProgress";
+import { QuotesTable } from "@/features/quotes/components/QuotesTable";
 import {
   DEAL_STAGE_LABELS,
   LOST_REASON_LABELS,
@@ -126,6 +128,29 @@ async function DealContent({ params }: DealPageProps) {
           )}
         </dl>
       </Card>
+      <section aria-labelledby="deal-quotes">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+          <h2 id="deal-quotes" className="text-base font-semibold">
+            見積
+          </h2>
+          {deal.can.createQuote && (
+            <Link
+              href={`/quotes/new?deal_id=${encodeURIComponent(deal.id)}`}
+              className={buttonClassName("primary")}
+            >
+              <Plus aria-hidden="true" className="size-4" />
+              見積を作成
+            </Link>
+          )}
+        </div>
+        {deal.quotes.length === 0 ? (
+          <div className="rounded-2xl border border-zinc-200 bg-white shadow-sm">
+            <EmptyState icon={FileText} title="見積はまだありません" />
+          </div>
+        ) : (
+          <QuotesTable quotes={deal.quotes} filtered={false} />
+        )}
+      </section>
       <section aria-labelledby="deal-activities">
         <h2 id="deal-activities" className="mb-3 text-base font-semibold">
           活動メモ

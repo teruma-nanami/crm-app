@@ -75,6 +75,14 @@ class Product extends Model
     }
 
     /**
+     * @return HasMany<QuoteItem, $this>
+     */
+    public function quoteItems(): HasMany
+    {
+        return $this->hasMany(QuoteItem::class);
+    }
+
+    /**
      * アーカイブされていない商品だけに絞る。
      *
      * @param  Builder<Product>  $query

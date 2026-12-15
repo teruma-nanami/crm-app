@@ -55,7 +55,18 @@ class CompanyRepository implements CompanyRepositoryInterface
 
     public function withOwner(Company $company): Company
     {
-        return $company->load('owner')->loadCount(['contacts', 'deals', 'activities']);
+        return $company->load('owner')->loadCount(['contacts', 'deals', 'activities', 'quotes']);
+    }
+
+    public function customerSnapshot(string $companyId): array
+    {
+        $company = Company::query()->findOrFail($companyId);
+
+        return [
+            'customer_name' => $company->name,
+            'customer_postal_code' => $company->postal_code,
+            'customer_address' => $company->address,
+        ];
     }
 
     public function paginate(array $filters, ?string $sort): LengthAwarePaginator

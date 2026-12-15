@@ -50,6 +50,13 @@ interface CompanyRepositoryInterface
     public function withOwner(Company $company): Company;
 
     /**
+     * 帳票に写す、今の企業の会社名・郵便番号・住所（見積の `customer_*`）。
+     *
+     * @return array{customer_name: string, customer_postal_code: string|null, customer_address: string|null}
+     */
+    public function customerSnapshot(string $companyId): array;
+
+    /**
      * 検索・絞り込み・並び替えつきの一覧（担当営業つき）。
      *
      * @param  array{q?: string, status?: int, industry?: string, owner_id?: string, department_id?: string, include_archived?: bool}  $filters

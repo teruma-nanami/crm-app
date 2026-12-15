@@ -101,6 +101,14 @@ class Deal extends Model
     }
 
     /**
+     * @return HasMany<Quote, $this>
+     */
+    public function quotes(): HasMany
+    {
+        return $this->hasMany(Quote::class);
+    }
+
+    /**
      * アーカイブされていない商談だけに絞る。
      *
      * @param  Builder<Deal>  $query

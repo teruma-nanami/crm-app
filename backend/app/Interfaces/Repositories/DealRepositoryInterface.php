@@ -34,7 +34,7 @@ interface DealRepositoryInterface
 
     /**
      * 削除・企業の変更を止める参照の件数（表名 → 件数）。判断は Action が行う。
-     * 見積・受注・タスクの表を作る Issue が、ここへ追加する。
+     * 受注・タスクの表を作る Issue が、ここへ追加する。
      *
      * @return array<string, int>
      */

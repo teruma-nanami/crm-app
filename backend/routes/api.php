@@ -14,6 +14,7 @@ use App\Http\Controllers\Deal\DealController;
 use App\Http\Controllers\Department\DepartmentController;
 use App\Http\Controllers\Notification\NotificationController;
 use App\Http\Controllers\Product\ProductController;
+use App\Http\Controllers\Quote\QuoteController;
 use App\Http\Controllers\User\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -34,6 +35,7 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
     Route::get('/companies/{company}/contacts', [ContactController::class, 'indexByCompany'])->name('companies.contacts.index');
     Route::get('/companies/{company}/activities', [ActivityController::class, 'indexByCompany'])->name('companies.activities.index');
     Route::get('/companies/{company}/deals', [DealController::class, 'indexByCompany'])->name('companies.deals.index');
+    Route::get('/companies/{company}/quotes', [QuoteController::class, 'indexByCompany'])->name('companies.quotes.index');
     Route::post('/contacts/{contact}/archive', [ContactController::class, 'archive'])->name('contacts.archive');
     Route::post('/contacts/{contact}/unarchive', [ContactController::class, 'unarchive'])->name('contacts.unarchive');
     Route::apiResource('contacts', ContactController::class);
@@ -50,6 +52,10 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
     Route::post('/products/{product}/stock-in', [ProductController::class, 'stockIn'])->name('products.stock-in');
     Route::post('/products/{product}/stocktake', [ProductController::class, 'stocktake'])->name('products.stocktake');
     Route::apiResource('products', ProductController::class);
+    Route::post('/quotes/{quote}/submit', [QuoteController::class, 'submit'])->name('quotes.submit');
+    Route::post('/quotes/{quote}/revise', [QuoteController::class, 'revise'])->name('quotes.revise');
+    Route::get('/quotes/{quote}/pdf', [QuoteController::class, 'pdf'])->name('quotes.pdf');
+    Route::apiResource('quotes', QuoteController::class);
     Route::apiResource('activities', ActivityController::class)->only(['store', 'update', 'destroy'])->whereNumber('activity');
     Route::get('/company-settings', [CompanySettingController::class, 'show'])->name('company-settings.show');
     Route::put('/company-settings', [CompanySettingController::class, 'update'])->name('company-settings.update');

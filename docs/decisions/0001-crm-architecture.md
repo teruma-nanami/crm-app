@@ -166,7 +166,7 @@
 
 - URL に出る主なエンティティ（ユーザー・部署・企業・担当者・商談・商品・見積・受注・請求・タスク・問い合わせ・チャットの部屋）の ID は ULID（char 26）。
 - 明細・履歴・メッセージ・通知・活動メモ・対応履歴は bigint。このうち活動メモ・メッセージ・通知は API の URL にも出るが、すべて Policy・参加者の確認で守るため、推測されても問題ない。
-- 見積・受注・請求の番号は `document_sequences`（種類・年・最後の番号）で振る。`INSERT ... ON DUPLICATE KEY UPDATE last_number = LAST_INSERT_ID(last_number + 1)` で、行の作成と加算を1つの文で原子的に行い、帳票の作成と同じトランザクションに入れる。
+- 見積・受注・請求の番号は `document_sequences`（種類・年・最後の番号）で振る。`INSERT INTO document_sequences (type, year, last_number) VALUES (?, ?, LAST_INSERT_ID(1)) ON DUPLICATE KEY UPDATE last_number = LAST_INSERT_ID(last_number + 1)` の後に `SELECT LAST_INSERT_ID()` で値を読む。行の作成と加算を1つの文で原子的に行い、帳票の作成と同じトランザクションに入れる。VALUES 側にも `LAST_INSERT_ID(1)` を使うのは、行を新しく作った場合も、同じ接続で直前に別の表（bigint の AUTO_INCREMENT）へ挿入した値に影響されず 1 が返るようにするため。
 - 連番は4桁を最低桁数とし、10,000件目以降は5桁になる（例：`Q-2026-10000`）。業務を止めないため。
 
 ### 16. 日時とタイムゾーン

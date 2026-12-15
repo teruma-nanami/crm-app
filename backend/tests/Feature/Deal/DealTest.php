@@ -245,7 +245,7 @@ class DealTest extends AuthTestCase
         $this->assertSame('新規導入', $deal->name);
     }
 
-    // TC-057（見積の失注化は #11 で確認）
+    // TC-057（見積の失注化は QuoteTest で確認）
     public function test_理由を選んで失注にできる(): void
     {
         $sales = $this->createUser(UserRole::Sales);
@@ -432,7 +432,7 @@ class DealTest extends AuthTestCase
         $this->getJson("/api/companies/{$company->id}/deals")->assertOk()->assertJsonCount(3, 'data');
     }
 
-    // R1-008（見積・タスクの部分は #11・#16）
+    // R1-008（見積の部分は QuoteTest、タスクの部分は #16）
     public function test_活動メモがある商談の企業は変更できない(): void
     {
         $sales = $this->createUser(UserRole::Sales);

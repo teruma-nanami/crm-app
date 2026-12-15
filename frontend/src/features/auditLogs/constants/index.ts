@@ -1,4 +1,5 @@
 import { USER_ROLE_LABELS } from "@/constants/userRole";
+import { QUOTE_STATUS_LABELS } from "@/features/quotes/constants";
 import { COMPANY_STATUS_LABELS } from "@/features/companies/constants";
 import {
   DEAL_STAGE_LABELS,
@@ -30,6 +31,7 @@ export const AUDITABLE_TYPE_LABELS: Record<string, string> = {
   activity: "活動メモ",
   deal: "商談",
   product: "商品",
+  quote: "見積",
 };
 
 /** 変更内容に出す項目名 */
@@ -72,10 +74,29 @@ export const AUDIT_FIELD_LABELS: Record<string, string> = {
   stock_quantity: "在庫数",
   reorder_point: "発注点",
   created_at: "作成日時",
+  number: "番号",
+  base_number: "版を除いた番号",
+  version: "版",
+  subject: "件名",
+  issue_date: "発行日",
+  valid_until: "有効期限",
+  notes: "備考",
+  subtotal: "小計",
+  tax_rate: "税率",
+  tax_amount: "消費税",
+  total: "合計",
+  customer_name: "相手先の会社名",
+  customer_postal_code: "相手先の郵便番号",
+  customer_address: "相手先の住所",
+  issuer_snapshot: "自社情報",
 };
 
 /** 変更内容に出す値の表示。値の意味がある項目（ロール・有効）は日本語にする */
-export function formatAuditValue(key: string, value: unknown): string {
+export function formatAuditValue(
+  key: string,
+  value: unknown,
+  auditableType?: string,
+): string {
   if (value === null || value === undefined) {
     return "なし";
   }
@@ -83,6 +104,9 @@ export function formatAuditValue(key: string, value: unknown): string {
     return USER_ROLE_LABELS[value] ?? String(value);
   }
   if (key === "status" && typeof value === "number") {
+    if (auditableType === "quote") {
+      return QUOTE_STATUS_LABELS[value] ?? String(value);
+    }
     return COMPANY_STATUS_LABELS[value] ?? String(value);
   }
   if (key === "stage" && typeof value === "number") {
