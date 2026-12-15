@@ -31,6 +31,16 @@ class ProductRepository implements ProductRepositoryInterface
         return Product::query()->create($attributes)->refresh();
     }
 
+    public function lockByIds(array $ids): Collection
+    {
+        return Product::query()
+            ->whereIn('id', $ids)
+            ->orderBy('id')
+            ->lockForUpdate()
+            ->get()
+            ->keyBy('id');
+    }
+
     public function updateStockQuantity(Product $product, int $quantity): Product
     {
         $product->stock_quantity = $quantity;
@@ -46,10 +56,10 @@ class ProductRepository implements ProductRepositoryInterface
 
     public function referenceCounts(Product $product): array
     {
-        // 受注明細の表がまだないため、在庫の増減履歴・見積明細だけを数える（後続の Issue が表を作るたびに追加する）
         return [
             'stock_movements' => $product->stockMovements()->count(),
             'quote_items' => $product->quoteItems()->count(),
+            'order_items' => $product->orderItems()->count(),
         ];
     }
 
