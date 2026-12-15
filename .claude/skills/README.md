@@ -8,7 +8,7 @@
 
 すべてのSkillは手動で実行する。AIが独断で別のSkillを起動したり、後続工程へ進んだりしない。
 
-例外として`/auto-plan`は、初回チェーン（`/requirements`〜`/issue`）を続けて実行し、成果を報告したうえで止まらずにIssueを起票する。`/auto-plan`は起票後に、全Issueの実装方針（`/analyze`）をまとめて作り、`/plan-review`の後にCodexレビューを1回だけ行う。`/auto-dev`は、起票済みのIssueを実装順に、実装から`develop`へのマージまで1件ずつ実行する（Issueごとに新しい会話。方針が未記録のIssueがあれば、開始時にまとめて`/analyze`する。各工程のSKILL.mdの手順に従う）。また`/deep-review`（独立レビュー）と`/codex-review`は、`/review`・`/refactor`の後にリーダー（メインのClaude Code）が実行でき、合格したら続けて`/pr`の手順を実行できる。`/codex-doc-review`は、`/detail`・`/test-case`・`/analyze`の中でリーダーが実行する。人間がレビュー依頼や結果の受け渡しをしなくても外部レビューを完了させるためである。
+例外として`/auto-plan`は、初回チェーン（`/requirements`〜`/issue`）を続けて実行し、成果を報告したうえで止まらずにIssueを起票する。`/auto-plan`は起票後に、全Issueの実装方針（`/analyze`）をまとめて作り、`/plan-review`の後にCodexレビューを1回だけ行う。`/auto-dev`は、起票済みのIssueを実装順に、実装から`develop`へのマージまで全件実行する（1回の実行で、Issueごとに新しい会話を自動で起動する。方針が未記録のIssueがあれば、開始時にまとめて`/analyze`する。各工程のSKILL.mdの手順に従う）。また`/deep-review`（独立レビュー）と`/codex-review`は、`/review`・`/refactor`の後にリーダー（メインのClaude Code）が実行でき、合格したら続けて`/pr`の手順を実行できる。`/codex-doc-review`は、`/detail`・`/test-case`・`/analyze`の中でリーダーが実行する。人間がレビュー依頼や結果の受け渡しをしなくても外部レビューを完了させるためである。
 
 ## 共通原則
 
@@ -87,7 +87,7 @@ disallowed-tools:
 | codex-review     | `/codex-review`     | Codexの独立レビュー・重大指摘の妥当性検証と修正を自動実行する（`/auto-dev`ではすべてのIssueで1ラウンド） |
 | auto-plan        | `/auto-plan`        | 【初回のみ】`/requirements`〜`/issue`を続けて実行し、成果を報告したうえで止まらずに起票と全Issueの実装方針の作成まで行う |
 | plan-review      | `/plan-review`      | 実装方針の案を、経緯を知らないreviewerエージェントが監査する（`/analyze`の中で、Codexの方針レビューの前に実行） |
-| auto-dev         | `/auto-dev`         | 起票済みのIssueを実装順に、`/analyze`からマージまで人間の指示なしで1件ずつ実行する（Issueごとに新しい会話） |
+| auto-dev         | `/auto-dev`         | 起票済みのIssueを実装順に、`/analyze`からマージまで人間の指示なしで全件実行する（1回の実行で、Issueごとに新しい会話を自動で起動する） |
 | codex-doc-review | `/codex-doc-review` | 設計書・テストケース・実装方針の案をCodexで1ラウンドだけ独立レビューし、合格を承認の代わりにする（`/detail`・`/test-case`・`/analyze`から実行） |
 | test-gen         | `/test-gen`         | 【実装がある程度完成した時点】テストケースをもとにテスト用ブランチでテストを作成・実行し、承認後にPRを作成する（developer担当） |
 | pr               | `/pr`               | 作業ブランチをPushし、`develop`向けの通常Pull Requestを作成する                       |
@@ -116,7 +116,7 @@ disallowed-tools:
 
 ### 日常の開発フロー（新機能・修正・改善のたびに）
 
-`/issue`の後は`/auto-dev`で、下の`/analyze`〜`/pr`を1 Issueずつ自動実行する（`/analyze`は開始時に未記録のIssueをまとめて1回、`/implement`以降はIssueごと）。個別のSkillを手動で実行してもよい。
+`/issue`の後は`/auto-dev`で、下の`/analyze`〜`/pr`を全Issue分自動実行する（`/auto-dev`を1回実行すると、Issueごとに新しい会話を自動で起動する。`/analyze`は開始時に未記録のIssueをまとめて1回、`/implement`以降はIssueごと）。個別のSkillを手動で実行してもよい。
 
 `/requirements` → `/more-requirements` → `/detail` → `/test-case`は再実行しない。`/make-docs`が入口になる。
 
