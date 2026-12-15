@@ -78,7 +78,10 @@ class QuoteRepository implements QuoteRepositoryInterface
     {
         $query = Quote::query()->with(['company', 'deal', 'owner']);
 
-        if (! ($filters['include_superseded'] ?? false)) {
+        // 状態に旧版を指定したときは、旧版を除外しない
+        $wantsSuperseded = ($filters['include_superseded'] ?? false)
+            || ($filters['status'] ?? null) === QuoteStatus::Superseded->value;
+        if (! $wantsSuperseded) {
             $query->where('status', '!=', QuoteStatus::Superseded);
         }
         if (isset($filters['q'])) {

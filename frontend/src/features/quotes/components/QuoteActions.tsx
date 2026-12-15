@@ -20,7 +20,7 @@ type QuoteActionsProps = {
   quote: QuoteDetail;
 };
 
-type Dialogs = "submit" | "delete" | null;
+type Dialogs = "submit" | "revise" | "delete" | null;
 
 const FALLBACK_ERROR = "操作に失敗しました。時間をおいてもう一度お試しください";
 
@@ -63,6 +63,7 @@ export function QuoteActions({ quote }: QuoteActionsProps) {
   const handleRevise = () =>
     run("revise", async () => {
       const revised = await reviseQuote(quote.id);
+      setDialog(null);
       showToast("新しい版を作成しました");
       router.push(`/quotes/${encodeURIComponent(revised.data.id)}`);
       router.refresh();
@@ -118,8 +119,11 @@ export function QuoteActions({ quote }: QuoteActionsProps) {
         {can.revise && (
           <Button
             variant="secondary"
-            onClick={() => void handleRevise()}
-            loading={busy === "revise"}
+            onClick={() => {
+              setError(null);
+              setDialog("revise");
+            }}
+            disabled={busy !== null}
           >
             <Copy aria-hidden="true" className="size-4" />
             新しい版を作る
@@ -179,6 +183,41 @@ export function QuoteActions({ quote }: QuoteActionsProps) {
           )}
         </Dialog>
       )}
+      {dialog === "revise" && (
+        <Dialog
+          open
+          onOpenChange={(open) => {
+            if (!open && busy === null) {
+              setDialog(null);
+            }
+          }}
+          title="新しい版を作りますか？"
+          description={`新しい版（${quote.base_number}-${quote.version + 1}）の下書きを作ります。元の版は旧版になり、元に戻せません。よろしいですか？`}
+          footer={
+            <>
+              <Button
+                variant="secondary"
+                onClick={() => setDialog(null)}
+                disabled={busy !== null}
+              >
+                キャンセル
+              </Button>
+              <Button
+                onClick={() => void handleRevise()}
+                loading={busy === "revise"}
+              >
+                新しい版を作る
+              </Button>
+            </>
+          }
+        >
+          {error && (
+            <p role="alert" className="text-sm text-red-700">
+              {error}
+            </p>
+          )}
+        </Dialog>
+      )}
       {dialog === "delete" && (
         <Dialog
           open
@@ -188,7 +227,7 @@ export function QuoteActions({ quote }: QuoteActionsProps) {
             }
           }}
           title="下書きを削除しますか？"
-          description={`「${quote.number}」を削除します。この操作は元に戻せません。`}
+          description={`「${quote.number}」を削除します。この操作は元に戻せません。${quote.version >= 2 ? "削除しても元の版は旧版のままです。" : ""}`}
           footer={
             <>
               <Button

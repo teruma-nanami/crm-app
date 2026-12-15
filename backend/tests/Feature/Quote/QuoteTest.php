@@ -169,6 +169,45 @@ class QuoteTest extends QuoteTestCase
         $this->assertSame(0, Quote::query()->findOrFail($id)->lock_version);
     }
 
+    public function test_既存の行の商品があとからアーカイブされても保存でき_新しい行は422(): void
+    {
+        [$sales, $deal] = $this->salesWithDeal();
+        $product = $this->createProduct();
+        $this->actingAs($sales);
+        $created = $this->postJson('/api/quotes', $this->quotePayload($deal, [
+            ['product_id' => $product->id, 'quantity' => 1, 'unit_price' => 1000],
+        ]))->assertCreated();
+        $id = $created->json('data.id');
+        $itemId = $created->json('data.items.0.id');
+        $product->forceFill(['archived_at' => now()])->save();
+
+        $updated = $this->putJson("/api/quotes/{$id}", [
+            ...$this->quotePayload($deal, [['id' => $itemId, 'product_id' => $product->id, 'quantity' => 2, 'unit_price' => 800]]),
+            'lock_version' => 0,
+        ]);
+        $updated->assertOk()->assertJsonPath('data.items.0.unit_price', 800)->assertJsonPath('data.items.0.name', '商品A');
+        $itemId = $updated->json('data.items.0.id');
+
+        $this->putJson("/api/quotes/{$id}", [
+            ...$this->quotePayload($deal, [
+                ['id' => $itemId, 'product_id' => $product->id, 'quantity' => 2, 'unit_price' => 800],
+                ['product_id' => $product->id, 'quantity' => 1, 'unit_price' => 100],
+            ]),
+            'lock_version' => 1,
+        ])->assertStatus(422)->assertJsonValidationErrors('items.1.product_id');
+    }
+
+    public function test_状態に旧版を指定すると旧版を含む指定がなくても旧版が出る(): void
+    {
+        [$sales, $deal] = $this->salesWithDeal();
+        $this->actingAs($sales);
+        $id = $this->createQuoteVia($deal);
+        $this->postJson("/api/quotes/{$id}/submit", ['lock_version' => 0])->assertOk();
+        $this->postJson("/api/quotes/{$id}/revise")->assertCreated();
+
+        $this->getJson('/api/quotes?status=5')->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $id);
+    }
+
     // TC-085・TC-195
     public function test_受注と失注とアーカイブの商談には見積を作れない(): void
     {

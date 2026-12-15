@@ -80,6 +80,10 @@ test.describe("見積", () => {
       .click();
     await expect(page.getByText("提出済み").first()).toBeVisible();
     await page.getByRole("button", { name: "新しい版を作る" }).click();
+    await page
+      .getByRole("dialog")
+      .getByRole("button", { name: "新しい版を作る" })
+      .click();
     await expect(page).toHaveURL(/\/quotes\/[0-9A-Za-z]{26}$/);
     await expect(
       page.getByRole("heading", { name: /^Q-\d{4}-\d{4}-2$/ }),

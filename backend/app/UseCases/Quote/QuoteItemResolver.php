@@ -18,7 +18,7 @@ class QuoteItemResolver
     public function __construct(private readonly ProductRepositoryInterface $products) {}
 
     /**
-     * 商品の行の商品を ID の昇順にロックし、アーカイブ済みでないことを確かめる（ADR 4）。
+     * 商品の行の商品を ID の昇順にロックし、新しい行・選び直した行がアーカイブ済みでないことを確かめる（ADR 4・14）。
      *
      * @param  list<array<string, mixed>>  $inputs  `id`（任意）・`product_id`（任意）・`name`（自由入力の行）・`quantity`・`unit_price`
      * @param  Collection<int, QuoteItem>  $existing  更新する見積の今の明細（作成では空）
@@ -40,7 +40,9 @@ class QuoteItemResolver
             $productId = $input['product_id'] ?? null;
             $current = isset($input['id']) ? $this->existingItem($keyed, (int) $input['id'], $index) : null;
 
-            if ($productId !== null && $products[$productId]->isArchived()) {
+            // 既存の行で商品が同じなら、あとからアーカイブされていても確認しない。新しい行と選び直した行だけ確認する
+            $keepsProduct = $productId !== null && $current?->product_id === $productId;
+            if ($productId !== null && ! $keepsProduct && $products[$productId]->isArchived()) {
                 $message = 'アーカイブされた商品は選べません';
                 throw new BusinessRuleException($message, ["items.{$index}.product_id" => [$message]]);
             }
@@ -48,7 +50,7 @@ class QuoteItemResolver
             if ($productId === null) {
                 $name = (string) $input['name'];
                 $code = null;
-            } elseif ($current?->product_id === $productId) {
+            } elseif ($keepsProduct) {
                 $name = $current->name;
                 $code = $current->product_code;
             } else {
