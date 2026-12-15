@@ -8,6 +8,7 @@ use App\Models\Quote;
 use App\Repositories\Concerns\UpdatesWithLockVersion;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\DB;
 
 class QuoteRepository implements QuoteRepositoryInterface
 {
@@ -72,6 +73,11 @@ class QuoteRepository implements QuoteRepositoryInterface
             'versions',
             Quote::query()->where('base_number', $quote->base_number)->orderBy('version')->get(['id', 'number', 'version', 'status']),
         );
+    }
+
+    public function detailById(string $id): Quote
+    {
+        return DB::transaction(fn (): Quote => $this->withDetail(Quote::query()->findOrFail($id)));
     }
 
     public function paginate(array $filters, ?string $sort): LengthAwarePaginator

@@ -22,8 +22,11 @@ class DeleteDraftQuoteAction
      */
     public function __invoke(string $id): void
     {
-        DB::transaction(function () use ($id): void {
-            $this->deals->lockById($this->quotes->dealIdOf($id));
+        // 商談の ID だけをロックの前に読む。トランザクションの中で先に読むと、以降の通常の読み取りがロック前の状態になる
+        $dealId = $this->quotes->dealIdOf($id);
+
+        DB::transaction(function () use ($dealId, $id): void {
+            $this->deals->lockById($dealId);
             $quote = $this->quotes->lockById($id);
 
             Gate::authorize('delete', $quote);

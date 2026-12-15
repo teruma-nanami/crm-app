@@ -200,6 +200,10 @@ export function QuoteForm({ deal, quote, today }: QuoteFormProps) {
       if (item.kind === "product" && item.product === null) {
         missing[`items.${index}.product_id`] = ["商品を選んでください"];
       }
+      // 空欄を 0 円として保存しない（明示的に入力した 0 は通す）
+      if (item.unitPrice.trim() === "") {
+        missing[`items.${index}.unit_price`] = ["単価を入力してください"];
+      }
     });
     if (Object.keys(missing).length > 0) {
       setErrors(missing);

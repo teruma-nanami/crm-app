@@ -53,7 +53,7 @@ class QuoteController extends Controller
 
     public function show(Quote $quote, QuoteRepositoryInterface $quotes): ShowQuoteResource
     {
-        return new ShowQuoteResource($quotes->withDetail($quote));
+        return new ShowQuoteResource($quotes->detailById($quote->id));
     }
 
     public function update(UpdateQuoteRequest $request, Quote $quote, UpdateDraftQuoteAction $action): ShowQuoteResource
@@ -81,13 +81,13 @@ class QuoteController extends Controller
     /**
      * 見積書の PDF。帳票に保存した値だけで作り、下書きには「下書き」の透かしを入れる。
      */
-    public function pdf(Quote $quote, PdfRendererInterface $pdf): Response
+    public function pdf(Quote $quote, QuoteRepositoryInterface $quotes, PdfRendererInterface $pdf): Response
     {
         Gate::authorize('pdf', $quote);
 
         $content = $pdf->render(
             'pdf.quote',
-            ['quote' => $quote->load('items')],
+            ['quote' => $quotes->detailById($quote->id)],
             $quote->status === QuoteStatus::Draft ? '下書き' : null,
         );
 

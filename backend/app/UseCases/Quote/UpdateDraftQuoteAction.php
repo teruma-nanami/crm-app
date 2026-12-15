@@ -5,9 +5,11 @@ namespace App\UseCases\Quote;
 use App\Interfaces\Repositories\DealRepositoryInterface;
 use App\Interfaces\Repositories\QuoteRepositoryInterface;
 use App\Models\Quote;
+use App\Models\QuoteItem;
 use App\UseCases\Shared\AuditTrail;
 use App\UseCases\Shared\Exceptions\BusinessRuleException;
 use App\UseCases\Shared\Exceptions\ConflictException;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 
@@ -28,8 +30,11 @@ class UpdateDraftQuoteAction
      */
     public function __invoke(string $id, int $expectedVersion, array $attributes): Quote
     {
-        return DB::transaction(function () use ($id, $expectedVersion, $attributes): Quote {
-            $deal = $this->deals->lockById($this->quotes->dealIdOf($id));
+        // 商談の ID だけをロックの前に読む。トランザクションの中で先に読むと、以降の通常の読み取りがロック前の状態になる
+        $dealId = $this->quotes->dealIdOf($id);
+
+        return DB::transaction(function () use ($dealId, $id, $expectedVersion, $attributes): Quote {
+            $deal = $this->deals->lockById($dealId);
             $quote = $this->quotes->lockById($id);
 
             Gate::authorize('update', $quote);
@@ -47,7 +52,8 @@ class UpdateDraftQuoteAction
 
             $resolved = $this->items->resolve($attributes['items'], $quote->items);
 
-            $before = $this->audit->snapshot($quote);
+            // 明細も履歴に残す。明細 ID は更新のたびに振り直されるため比べない
+            $before = [...$this->audit->snapshot($quote), 'items' => $this->itemsForAudit($quote->items)];
             $updated = $this->quotes->updateWithLockVersion($quote, $expectedVersion, [
                 'subject' => $attributes['subject'],
                 'issue_date' => $attributes['issue_date'],
@@ -56,9 +62,26 @@ class UpdateDraftQuoteAction
                 ...$resolved['totals'],
             ]);
             $this->quotes->replaceItems($updated, $resolved['items']);
-            $this->audit->updated($updated, $before);
+            $this->audit->updated($updated, $before, ['items' => $this->itemsForAudit($updated->items()->get())]);
 
             return $this->quotes->withDetail($updated);
         });
+    }
+
+    /**
+     * 履歴に残す明細（表示順。業務項目だけ）。
+     *
+     * @param  Collection<int, QuoteItem>  $items
+     * @return list<array<string, mixed>>
+     */
+    private function itemsForAudit(Collection $items): array
+    {
+        return $items->sortBy('sort_order')->map(fn (QuoteItem $item): array => [
+            'product_id' => $item->product_id,
+            'name' => $item->name,
+            'quantity' => $item->quantity,
+            'unit_price' => $item->unit_price,
+            'amount' => $item->amount,
+        ])->values()->all();
     }
 }

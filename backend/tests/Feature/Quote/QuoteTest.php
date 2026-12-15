@@ -5,6 +5,7 @@ namespace Tests\Feature\Quote;
 use App\Enums\DealStage;
 use App\Enums\QuoteStatus;
 use App\Enums\UserRole;
+use App\Models\AuditLog;
 use App\Models\Company;
 use App\Models\Quote;
 use App\UseCases\Quote\CreateQuoteAction;
@@ -254,6 +255,33 @@ class QuoteTest extends QuoteTestCase
             ->assertJsonPath('data.subtotal', 1000)
             ->assertJsonPath('data.tax_amount', 100)
             ->assertJsonPath('data.total', 1100);
+    }
+
+    // R1-004
+    public function test_明細だけを変えた更新も操作履歴に明細が残る(): void
+    {
+        [$sales, $deal] = $this->salesWithDeal();
+        $this->actingAs($sales);
+        $created = $this->postJson('/api/quotes', $this->quotePayload($deal, [$this->freeItem(1, 1000)]))->assertCreated();
+        $id = $created->json('data.id');
+
+        $this->putJson("/api/quotes/{$id}", [...$this->quotePayload($deal, [$this->freeItem(1, 1000, '作業費B')]), 'lock_version' => 0])->assertOk();
+
+        $log = AuditLog::query()->where('auditable_id', $id)->where('action', 2)->firstOrFail();
+        $this->assertSame('作業費', $log->before['items'][0]['name']);
+        $this->assertSame('作業費B', $log->after['items'][0]['name']);
+        $this->assertArrayNotHasKey('id', $log->after['items'][0]);
+    }
+
+    // R1-003（API 側）
+    public function test_単価が未入力なら422になる(): void
+    {
+        [$sales, $deal] = $this->salesWithDeal();
+        $this->actingAs($sales);
+
+        $this->postJson('/api/quotes', $this->quotePayload($deal, [['name' => '作業費', 'quantity' => 1]]))
+            ->assertStatus(422)
+            ->assertJsonValidationErrors('items.0.unit_price');
     }
 
     // TC-087・TC-203

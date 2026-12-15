@@ -31,8 +31,11 @@ class ReviseQuoteAction
      */
     public function __invoke(string $id): Quote
     {
-        return DB::transaction(function () use ($id): Quote {
-            $deal = $this->deals->lockById($this->quotes->dealIdOf($id));
+        // 商談の ID だけをロックの前に読む。トランザクションの中で先に読むと、以降の通常の読み取りがロック前の状態になる
+        $dealId = $this->quotes->dealIdOf($id);
+
+        return DB::transaction(function () use ($dealId, $id): Quote {
+            $deal = $this->deals->lockById($dealId);
             $quote = $this->quotes->lockById($id);
 
             Gate::authorize('revise', $quote);

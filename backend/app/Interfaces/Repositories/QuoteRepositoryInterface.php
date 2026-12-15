@@ -59,6 +59,11 @@ interface QuoteRepositoryInterface
     public function withDetail(Quote $quote): Quote;
 
     /**
+     * 見積本体・明細・関連を、同じトランザクションの中で読む（更新と重なっても合計と明細が食い違わない）。
+     */
+    public function detailById(string $id): Quote;
+
+    /**
      * 検索・絞り込みつきの一覧。旧版は `include_superseded` のときだけ含める。
      *
      * @param  array{q?: string, status?: int, owner_id?: string, company_id?: string, include_superseded?: bool}  $filters
