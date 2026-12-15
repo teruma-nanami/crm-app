@@ -145,7 +145,7 @@ Issue を起票してよいかは聞かない（AskUserQuestion を使わない�
 - 各 Skill の禁止事項・ブランチ運用（`.claude/rules/issue-workflow.md`）を守る。
 - `git commit`・push・PR・マージ・Issue の起票はリーダーだけが行う。
 - 工程 7 の報告より前に、docs の PR をマージしたり Issue を起票したりしない。
-- 実装には進まない。`/auto-dev`は人間が実行する。
+- 実装には進まない。人間は`/auto-dev`を1回打てば、全 Issue が最後まで進む。
 
 ## 参照
 
