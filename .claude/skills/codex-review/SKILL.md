@@ -29,7 +29,7 @@ Codex による独立品質レビュー（`$quality-review`）を、人間がレ
 /codex-review 12
 ```
 
-`/review`（必要に応じて `/refactor`）と`/deep-review`の後に、リーダー（メインの Claude Code）が実行する。Codexの利用量を抑えるため、`/auto-dev`の中では認証・認可・決済・個人情報の削除と出力に関わるIssueだけで、1ラウンド（`CODEX_REVIEW_MAX_ROUNDS=1`）実行する（`.claude/skills/auto-dev/SKILL.md`の「Codexのコードレビュー」）。
+`/review`（必要に応じて `/refactor`）と`/deep-review`の後に、リーダー（メインの Claude Code）が実行する。Codexの利用量を抑えるため、`/auto-dev`の中ではすべてのIssueで、1ラウンド（`CODEX_REVIEW_MAX_ROUNDS=1`）実行する（`.claude/skills/auto-dev/SKILL.md`の「Codexのコードレビュー」）。
 
 ## 前提
 
