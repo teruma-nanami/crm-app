@@ -1,12 +1,20 @@
 "use client";
 
-import { Copy, Download, Pencil, Send, Trash2 } from "lucide-react";
+import {
+  Copy,
+  Download,
+  Pencil,
+  Send,
+  ShoppingCart,
+  Trash2,
+} from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button, buttonClassName } from "@/components/elements/Button";
 import { Dialog } from "@/components/elements/Dialog";
 import { useToast } from "@/components/elements/Toast";
+import { createOrderFromQuote } from "@/features/orders/api/orders";
 import {
   deleteQuote,
   downloadQuotePdf,
@@ -20,7 +28,7 @@ type QuoteActionsProps = {
   quote: QuoteDetail;
 };
 
-type Dialogs = "submit" | "revise" | "delete" | null;
+type Dialogs = "submit" | "revise" | "order" | "delete" | null;
 
 const FALLBACK_ERROR = "操作に失敗しました。時間をおいてもう一度お試しください";
 
@@ -29,10 +37,12 @@ export function QuoteActions({ quote }: QuoteActionsProps) {
   const router = useRouter();
   const { showToast } = useToast();
   const [busy, setBusy] = useState<
-    "submit" | "revise" | "delete" | "pdf" | null
+    "submit" | "revise" | "order" | "delete" | "pdf" | null
   >(null);
   const [dialog, setDialog] = useState<Dialogs>(null);
   const [error, setError] = useState<string | null>(null);
+  /** 受注にできなかったときの、在庫が足りない商品（在庫と必要数つき） */
+  const [shortages, setShortages] = useState<string[]>([]);
 
   /** 操作を1つずつ実行する（実行中は重ねて押せない）。失敗したら文言を出す */
   async function run(
@@ -44,10 +54,16 @@ export function QuoteActions({ quote }: QuoteActionsProps) {
     }
     setBusy(kind);
     setError(null);
+    setShortages([]);
     try {
       await action();
     } catch (caught) {
-      setError(caught instanceof ApiError ? caught.message : FALLBACK_ERROR);
+      if (caught instanceof ApiError) {
+        setError(caught.message);
+        setShortages(caught.errors.items ?? []);
+      } else {
+        setError(FALLBACK_ERROR);
+      }
     }
     setBusy(null);
   }
@@ -66,6 +82,15 @@ export function QuoteActions({ quote }: QuoteActionsProps) {
       setDialog(null);
       showToast("新しい版を作成しました");
       router.push(`/quotes/${encodeURIComponent(revised.data.id)}`);
+      router.refresh();
+    });
+
+  const handleOrder = () =>
+    run("order", async () => {
+      const created = await createOrderFromQuote(quote.id);
+      setDialog(null);
+      showToast("受注にしました");
+      router.push(`/orders/${encodeURIComponent(created.data.id)}`);
       router.refresh();
     });
 
@@ -127,6 +152,19 @@ export function QuoteActions({ quote }: QuoteActionsProps) {
           >
             <Copy aria-hidden="true" className="size-4" />
             新しい版を作る
+          </Button>
+        )}
+        {can.order && (
+          <Button
+            onClick={() => {
+              setError(null);
+              setShortages([]);
+              setDialog("order");
+            }}
+            disabled={busy !== null}
+          >
+            <ShoppingCart aria-hidden="true" className="size-4" />
+            受注にする
           </Button>
         )}
         {can.delete && (
@@ -216,6 +254,58 @@ export function QuoteActions({ quote }: QuoteActionsProps) {
               {error}
             </p>
           )}
+        </Dialog>
+      )}
+      {dialog === "order" && (
+        <Dialog
+          open
+          onOpenChange={(open) => {
+            if (!open && busy === null) {
+              setDialog(null);
+            }
+          }}
+          title="受注にしますか？"
+          description="受注にすると、明細の商品の在庫が数量だけ減ります。受注はキャンセルで元に戻せますが、請求を作成した後はキャンセルできません。"
+          footer={
+            <>
+              <Button
+                variant="secondary"
+                onClick={() => setDialog(null)}
+                disabled={busy !== null}
+              >
+                閉じる
+              </Button>
+              <Button
+                onClick={() => void handleOrder()}
+                loading={busy === "order"}
+              >
+                受注にする
+              </Button>
+            </>
+          }
+        >
+          <div className="space-y-3">
+            {quote.is_expired && (
+              <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-800">
+                この見積は有効期限（{quote.valid_until}）を過ぎています。
+                このまま受注にしてもよいか確認してください。
+              </p>
+            )}
+            {error && (
+              <div role="alert" className="space-y-2 text-sm text-red-700">
+                <p className="font-medium">{error}</p>
+                {shortages.length > 0 && (
+                  <ul className="list-disc space-y-1 pl-5">
+                    {shortages.map((shortage) => (
+                      <li key={shortage} className="break-words">
+                        {shortage}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            )}
+          </div>
         </Dialog>
       )}
       {dialog === "delete" && (
