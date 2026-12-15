@@ -13,6 +13,7 @@ use App\Http\Controllers\Contact\ContactController;
 use App\Http\Controllers\Deal\DealController;
 use App\Http\Controllers\Department\DepartmentController;
 use App\Http\Controllers\Notification\NotificationController;
+use App\Http\Controllers\Order\OrderController;
 use App\Http\Controllers\Product\ProductController;
 use App\Http\Controllers\Quote\QuoteController;
 use App\Http\Controllers\User\UserController;
@@ -35,6 +36,7 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
     Route::get('/companies/{company}/contacts', [ContactController::class, 'indexByCompany'])->name('companies.contacts.index');
     Route::get('/companies/{company}/activities', [ActivityController::class, 'indexByCompany'])->name('companies.activities.index');
     Route::get('/companies/{company}/deals', [DealController::class, 'indexByCompany'])->name('companies.deals.index');
+    Route::get('/companies/{company}/orders', [OrderController::class, 'indexByCompany'])->name('companies.orders.index');
     Route::get('/companies/{company}/quotes', [QuoteController::class, 'indexByCompany'])->name('companies.quotes.index');
     Route::post('/contacts/{contact}/archive', [ContactController::class, 'archive'])->name('contacts.archive');
     Route::post('/contacts/{contact}/unarchive', [ContactController::class, 'unarchive'])->name('contacts.unarchive');
@@ -54,8 +56,11 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
     Route::apiResource('products', ProductController::class);
     Route::post('/quotes/{quote}/submit', [QuoteController::class, 'submit'])->name('quotes.submit');
     Route::post('/quotes/{quote}/revise', [QuoteController::class, 'revise'])->name('quotes.revise');
+    Route::post('/quotes/{quote}/order', [OrderController::class, 'storeFromQuote'])->name('quotes.order');
     Route::get('/quotes/{quote}/pdf', [QuoteController::class, 'pdf'])->name('quotes.pdf');
     Route::apiResource('quotes', QuoteController::class);
+    Route::post('/orders/{order}/cancel', [OrderController::class, 'cancel'])->name('orders.cancel');
+    Route::apiResource('orders', OrderController::class)->only(['index', 'show']);
     Route::apiResource('activities', ActivityController::class)->only(['store', 'update', 'destroy'])->whereNumber('activity');
     Route::get('/company-settings', [CompanySettingController::class, 'show'])->name('company-settings.show');
     Route::put('/company-settings', [CompanySettingController::class, 'update'])->name('company-settings.update');
