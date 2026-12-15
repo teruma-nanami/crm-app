@@ -27,12 +27,16 @@ function Changes({ log }: { log: AuditLogRow }) {
           </span>
           {log.before !== null && log.after !== null ? (
             <>
-              {formatAuditValue(key, log.before[key])}
+              {formatAuditValue(key, log.before[key], log.auditable_type)}
               <span aria-label="から"> → </span>
-              {formatAuditValue(key, log.after[key])}
+              {formatAuditValue(key, log.after[key], log.auditable_type)}
             </>
           ) : (
-            formatAuditValue(key, (log.after ?? log.before)?.[key])
+            formatAuditValue(
+              key,
+              (log.after ?? log.before)?.[key],
+              log.auditable_type,
+            )
           )}
         </li>
       ))}
