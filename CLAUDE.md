@@ -77,7 +77,7 @@ project/
 ```
 1. 仕様作成（初回のみ /auto-plan で /requirements → /more-requirements → /detail → /test-case → /issue の案まで続けて実行し、報告したうえで止まらずに起票と、全 Issue の実装方針（/analyze。/plan-review の後に Codex レビュー1回）のまとめ作成まで行う。以降は /make-docs）
 2. 仕様レビュー（要件は人間。設計・テストケース・実装方針は /codex-doc-review（1ラウンド）の合格で承認とする。実装方針は先に /plan-review で独立レビューする）
-3. 実装（/issue の後は /auto-dev で、方針未記録の Issue をまとめて /analyze したうえで、Issue ごとに /implement → 動作確認 → /commit → /review → /deep-review（reviewer エージェントの独立レビュー。最大2ラウンド）→ すべての Issue で /codex-review（1ラウンド）→ /pr（マージまで）を 1 Issue ずつ自動実行する。Issue ごとに新しい会話で /auto-dev）
+3. 実装（/issue の後は /auto-dev で、方針未記録の Issue をまとめて /analyze したうえで、Issue ごとに /implement → 動作確認 → /commit → /review → /deep-review（reviewer エージェントの独立レビュー。最大2ラウンド）→ すべての Issue で /codex-review（1ラウンド）→ /pr（マージまで）を自動実行する。/auto-dev を1回実行すると、Issue ごとに新しい会話を自動で起動して全 Issue をマージまで進める）
 4. テスト（/test-gen：仕様との整合性を検証）
 ```
 
