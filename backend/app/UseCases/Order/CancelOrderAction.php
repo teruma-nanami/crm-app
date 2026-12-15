@@ -7,12 +7,14 @@ use App\Interfaces\Repositories\OrderRepositoryInterface;
 use App\Interfaces\Repositories\ProductRepositoryInterface;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Models\Product;
 use App\Models\User;
 use App\UseCases\Shared\AuditTrail;
 use App\UseCases\Shared\ConcurrencyProbe;
 use App\UseCases\Shared\Exceptions\BusinessRuleException;
 use App\UseCases\Stock\StockMovementApplier;
 use Carbon\CarbonInterface;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -43,9 +45,9 @@ class CancelOrderAction
                 throw new BusinessRuleException('この受注はキャンセルできません');
             }
 
-            $returning = $this->returningQuantities($order);
             ConcurrencyProbe::reach('stock.before-product-lock');
-            $products = $this->products->lockByIds(array_keys($returning));
+            $products = $this->products->lockByIds(array_values(array_unique(array_filter($order->items->pluck('product_id')->all()))));
+            $returning = $this->returningQuantities($order, $products);
 
             foreach ($returning as $productId => $quantity) {
                 if ($products[$productId]->stock_quantity + $quantity > StockMovementApplier::MAX_QUANTITY) {
@@ -67,16 +69,20 @@ class CancelOrderAction
 
     /**
      * 商品ごとに戻す数量（同じ商品の行は合計する）。商品の ID の昇順。自由入力の行は在庫に関係しない。
+     * 明細の ID は照合順序で大文字・小文字が違うことがあるため、マスタの ID（ロックした商品のキー）に解決して合計する。
      *
+     * @param  Collection<string, Product>  $products  ロック済みの商品（マスタの ID がキー）
      * @return array<string, int>
      */
-    private function returningQuantities(Order $order): array
+    private function returningQuantities(Order $order, Collection $products): array
     {
+        $masterIds = $products->keys()->mapWithKeys(fn (string $id): array => [strtolower($id) => $id]);
         $returning = [];
         foreach ($order->items as $item) {
             /** @var OrderItem $item */
             if ($item->product_id !== null) {
-                $returning[$item->product_id] = ($returning[$item->product_id] ?? 0) + $item->quantity;
+                $masterId = $masterIds[strtolower($item->product_id)];
+                $returning[$masterId] = ($returning[$masterId] ?? 0) + $item->quantity;
             }
         }
         ksort($returning);

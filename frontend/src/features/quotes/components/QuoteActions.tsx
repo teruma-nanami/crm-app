@@ -295,7 +295,7 @@ export function QuoteActions({ quote }: QuoteActionsProps) {
               <div role="alert" className="space-y-2 text-sm text-red-700">
                 <p className="font-medium">{error}</p>
                 {shortages.length > 0 && (
-                  <ul className="list-disc space-y-1 pl-5">
+                  <ul className="max-h-[40vh] list-disc space-y-1 overflow-y-auto pl-5">
                     {shortages.map((shortage) => (
                       <li key={shortage} className="break-words">
                         {shortage}

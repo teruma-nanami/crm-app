@@ -50,7 +50,17 @@ type OrdersPageProps = {
 
 async function OrdersContent({ searchParams }: OrdersPageProps) {
   const parsed = parseListQuery(await searchParams, FIELDS, SORTABLE);
-  if (!parsed.clean) {
+  let clean = parsed.clean;
+  // 開始日が終了日より後なら、終了日を外す
+  if (
+    parsed.params.ordered_from !== undefined &&
+    parsed.params.ordered_to !== undefined &&
+    parsed.params.ordered_from > parsed.params.ordered_to
+  ) {
+    delete parsed.params.ordered_to;
+    clean = false;
+  }
+  if (!clean) {
     redirect(
       withQuery(LIST_PATH, buildQueryString(parsed.params, parsed.page)),
     );

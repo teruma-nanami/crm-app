@@ -28,6 +28,7 @@ use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Support\Collection as SupportCollection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -89,9 +90,9 @@ class CreateOrderFromQuoteAction
             throw new BusinessRuleException('この見積は受注にできません');
         }
 
-        $required = $this->requiredQuantities($quote);
         ConcurrencyProbe::reach('stock.before-product-lock');
-        $products = $this->products->lockByIds(array_keys($required));
+        $products = $this->products->lockByIds(array_values(array_unique(array_filter($quote->items->pluck('product_id')->all()))));
+        $required = $this->requiredQuantities($quote, $products);
         $this->assertStockIsEnough($required, $products->all());
 
         $year = $now->year;
@@ -131,15 +132,19 @@ class CreateOrderFromQuoteAction
 
     /**
      * 商品ごとの必要数（同じ商品の行は合計する）。商品の ID の昇順。自由入力の行は在庫に関係しない。
+     * 明細の ID は照合順序で大文字・小文字が違うことがあるため、マスタの ID（ロックした商品のキー）に解決して合計する。
      *
+     * @param  SupportCollection<string, Product>  $products  ロック済みの商品（マスタの ID がキー）
      * @return array<string, int>
      */
-    private function requiredQuantities(Quote $quote): array
+    private function requiredQuantities(Quote $quote, SupportCollection $products): array
     {
+        $masterIds = $products->keys()->mapWithKeys(fn (string $id): array => [strtolower($id) => $id]);
         $required = [];
         foreach ($quote->items as $item) {
             if ($item->product_id !== null) {
-                $required[$item->product_id] = ($required[$item->product_id] ?? 0) + $item->quantity;
+                $masterId = $masterIds[strtolower($item->product_id)];
+                $required[$masterId] = ($required[$masterId] ?? 0) + $item->quantity;
             }
         }
         ksort($required);

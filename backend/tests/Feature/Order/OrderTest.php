@@ -22,6 +22,7 @@ use App\Models\Order;
 use App\Models\Quote;
 use App\Models\StockMovement;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 
 class OrderTest extends OrderTestCase
 {
@@ -140,6 +141,20 @@ class OrderTest extends OrderTestCase
             ->assertJsonPath('errors.items', ['商品A（在庫 2／必要 3）']);
 
         $this->assertSame(2, $product->refresh()->stock_quantity);
+    }
+
+    public function test_明細の商品_i_dの大文字小文字が違っても合計数量で受注にできる(): void
+    {
+        $product = $this->stockedProduct(stock: 10);
+        [, , $quoteId] = $this->salesWithSubmittedQuote([$this->productItem($product, 2), $this->productItem($product, 1)]);
+        // 照合順序が大文字・小文字を区別しない DB で、表記の違う ID が保存された状態を作る
+        DB::table('quote_items')->where('quote_id', $quoteId)->orderBy('id')->limit(1)->update(['product_id' => strtoupper($product->id)]);
+
+        $this->orderQuote($quoteId);
+
+        $this->assertSame(7, $product->refresh()->stock_quantity);
+        $this->assertSame(1, StockMovement::query()->where('product_id', $product->id)->where('type', StockMovementType::Order->value)->count());
+        $this->assertDatabaseHas('stock_movements', ['product_id' => $product->id, 'type' => StockMovementType::Order->value, 'quantity_change' => -3, 'quantity_after' => 7]);
     }
 
     // TC-105
@@ -341,6 +356,20 @@ class OrderTest extends OrderTestCase
         $this->postJson("/api/orders/{$orderId}/cancel")->assertOk();
 
         $this->assertSame(10, $product->refresh()->stock_quantity);
+        $this->assertDatabaseHas('stock_movements', ['order_id' => $orderId, 'type' => StockMovementType::OrderCancel->value, 'quantity_change' => 3, 'quantity_after' => 10]);
+    }
+
+    public function test_明細の商品_i_dの大文字小文字が違っても受注のキャンセルは合計を1行で戻す(): void
+    {
+        $product = $this->stockedProduct(stock: 10);
+        [, , $quoteId] = $this->salesWithSubmittedQuote([$this->productItem($product, 2), $this->productItem($product, 1)]);
+        $orderId = $this->orderQuote($quoteId);
+        DB::table('order_items')->where('order_id', $orderId)->orderBy('id')->limit(1)->update(['product_id' => strtoupper($product->id)]);
+
+        $this->postJson("/api/orders/{$orderId}/cancel")->assertOk();
+
+        $this->assertSame(10, $product->refresh()->stock_quantity);
+        $this->assertSame(1, StockMovement::query()->where('order_id', $orderId)->where('type', StockMovementType::OrderCancel->value)->count());
         $this->assertDatabaseHas('stock_movements', ['order_id' => $orderId, 'type' => StockMovementType::OrderCancel->value, 'quantity_change' => 3, 'quantity_after' => 10]);
     }
 

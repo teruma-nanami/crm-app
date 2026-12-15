@@ -41,7 +41,7 @@ class QuoteItemResolver
             $current = isset($input['id']) ? $this->existingItem($keyed, (int) $input['id'], $index) : null;
 
             // 既存の行で商品が同じなら、あとからアーカイブされていても確認しない。新しい行と選び直した行だけ確認する
-            $keepsProduct = $productId !== null && $current?->product_id === $productId;
+            $keepsProduct = $productId !== null && $current?->product_id === $products[$productId]->id;
             if ($productId !== null && ! $keepsProduct && $products[$productId]->isArchived()) {
                 $message = 'アーカイブされた商品は選べません';
                 throw new BusinessRuleException($message, ["items.{$index}.product_id" => [$message]]);
@@ -64,7 +64,7 @@ class QuoteItemResolver
             $amounts[] = $amount;
             $items[] = [
                 'sort_order' => $index + 1,
-                'product_id' => $productId,
+                'product_id' => $productId === null ? null : $products[$productId]->id,
                 'name' => $name,
                 'product_code' => $code,
                 'quantity' => $quantity,
