@@ -54,7 +54,14 @@ interface QuoteRepositoryInterface
     public function lockSubmittedByDeal(string $dealId): EloquentCollection;
 
     /**
-     * 明細・同じ番号の版の一覧・商談・企業・担当営業つきで取り直す（詳細の Resource 用）。
+     * 同じ商談の全見積を、ID の昇順でロックして取る（受注にする用。ADR 4）。
+     *
+     * @return EloquentCollection<int, Quote>
+     */
+    public function lockAllByDeal(string $dealId): EloquentCollection;
+
+    /**
+     * 明細・受注・同じ番号の版の一覧・商談・企業・担当営業つきで取り直す（詳細の Resource 用）。
      */
     public function withDetail(Quote $quote): Quote;
 
