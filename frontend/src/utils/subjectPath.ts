@@ -5,6 +5,7 @@ const SUBJECT_BASE_PATHS: Record<string, string> = {
   inquiry: "/inquiries",
   product: "/products",
   invoice: "/invoices",
+  quote: "/quotes",
 };
 
 /** 通知の対象の詳細画面のパス。未知の種類は null（移動しない） */
