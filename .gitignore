@@ -43,3 +43,6 @@ infra/**/*.tfstate
 infra/**/*.tfstate.*
 infra/**/*.tfvars
 !infra/**/*.tfvars.example
+
+# auto-dev のループの状態・ログ
+.auto-dev/
