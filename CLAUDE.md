@@ -77,7 +77,7 @@ project/
 ```
 1. 仕様作成（初回のみ /auto-plan で /requirements → /more-requirements → /detail → /test-case → /issue の案まで続けて実行し、報告したうえで止まらずに起票と、全 Issue の実装方針（/analyze。/plan-review の後に Codex レビュー1回）のまとめ作成まで行う。以降は /make-docs）
 2. 仕様レビュー（要件は人間。設計・テストケース・実装方針は /codex-doc-review（1ラウンド）の合格で承認とする。実装方針は先に /plan-review で独立レビューする）
-3. 実装（/issue の後は /auto-dev で、方針未記録の Issue をまとめて /analyze したうえで、Issue ごとに /implement → 動作確認 → /commit → /review → /deep-review（reviewer エージェントの独立レビュー。最大2ラウンド）→ 認証・決済・個人情報に関わる Issue だけ /codex-review（1ラウンド）→ /pr（マージまで）を自動で連続実行する）
+3. 実装（/issue の後は /auto-dev で、方針未記録の Issue をまとめて /analyze したうえで、Issue ごとに /implement → 動作確認 → /commit → /review → /deep-review（reviewer エージェントの独立レビュー。最大2ラウンド）→ すべての Issue で /codex-review（1ラウンド）→ /pr（マージまで）を 1 Issue ずつ自動実行する。Issue ごとに新しい会話で /auto-dev）
 4. テスト（/test-gen：仕様との整合性を検証）
 ```
 
@@ -177,7 +177,7 @@ develop    ← ステージング。機能ブランチのマージ先
 | develop → main（Release PR） | **最低 1 名**  | **PM** |
 
 [MUST] Release PR は approve なしのマージ禁止
-[FYI] タスクブランチのコードレビューは自動レビュー（`/review`・`/deep-review`・対象 Issue の `/codex-review`）で代替する。人間は、出来上がったアプリが正常に動くかの確認と、Release PR のレビューを担う
+[FYI] タスクブランチのコードレビューは自動レビュー（`/review`・`/deep-review`・`/codex-review`（1ラウンド））で代替する。人間は、出来上がったアプリが正常に動くかの確認と、Release PR のレビューを担う
 
 ---
 

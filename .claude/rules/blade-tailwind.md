@@ -1,3 +1,7 @@
+---
+paths:
+  - "backend/resources/views/**"
+---
 # Blade / Tailwind Rules
 
 このファイルは、Blade・Tailwind CSS・画面側の実装ルールを定める。

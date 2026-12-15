@@ -23,9 +23,9 @@ disallowed-tools:
 
 PRの向きは、作業ブランチから`develop`とする。
 
-このSkillを実行した時点で、`/review`と`/deep-review`（reviewerエージェントによる独立レビュー）、対象のIssueでは`/codex-review`（Codexによる独立レビュー）が完了しているものとする。PR作成と`develop`へのマージに人間の承認は不要とする（PRは人間が後から見返すための記録として残す）。
+このSkillを実行した時点で、`/review`と`/deep-review`（reviewerエージェントによる独立レビュー）、`/codex-review`（Codexによる独立レビュー）が完了しているものとする。PR作成と`develop`へのマージに人間の承認は不要とする（PRは人間が後から見返すための記録として残す）。
 
-`/deep-review`（対象のIssueでは`/codex-review`も）が合格した場合、リーダーは人間の指示を待たずにこのSkillの手順を実行してよい。
+`/deep-review`（`/codex-review`も）が合格した場合、リーダーは人間の指示を待たずにこのSkillの手順を実行してよい。
 
 ## 使用方法
 

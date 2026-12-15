@@ -1,3 +1,7 @@
+---
+paths:
+  - "backend/**"
+---
 # Database Rules
 
 このファイルは、データベース設計・Migration・クエリに関する共通ルールを定める。

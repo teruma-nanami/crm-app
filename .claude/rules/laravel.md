@@ -1,3 +1,7 @@
+---
+paths:
+  - "backend/**"
+---
 # Laravel Rules
 
 このファイルは、Laravelコードを実装・変更する際の共通ルールを定める。

@@ -26,7 +26,7 @@
 
 ### 日常の開発フロー（新機能・修正・改善のたびに）
 
-`/issue`の後は`/auto-dev`を実行し、`/analyze`から`develop`へのマージまでを自動で連続実行する（`.claude/skills/auto-dev/SKILL.md`）。`/analyze`は、方針が未記録のIssueをまとめて作り、Codexレビューを1回だけ行う（`/auto-plan`では起票直後に全Issue分を作成する）。`/implement`以降はIssueごとに進める。`/auto-dev`の中では、`/review`・`/refactor`の指摘の採否をリーダーが判断し、実装・動作確認はdeveloperが行う。
+`/issue`の後は`/auto-dev`を実行し、`/analyze`から`develop`へのマージまでを1 Issueずつ自動実行する（Issueごとに新しい会話で`/auto-dev`。`.claude/skills/auto-dev/SKILL.md`）。`/analyze`は、方針が未記録のIssueをまとめて作り、Codexレビューを1回だけ行う（`/auto-plan`では起票直後に全Issue分を作成する）。`/implement`以降はIssueごとに進める。`/auto-dev`の中では、`/review`・`/refactor`の指摘の採否をリーダーが判断し、実装・動作確認はdeveloperが行う。
 
 ```text
 /make-docs
@@ -47,7 +47,7 @@
 ↓
 /deep-review（reviewerエージェントの独立レビュー・指摘の修正・再レビューを自動実行）
 ↓
-認証・決済・個人情報に関わるIssueだけ /codex-review（Codex独立レビュー。1ラウンド）
+すべてのIssueで /codex-review（Codex独立レビュー。1ラウンド）
 ↓
 /pr（PR作成とdevelopへのマージまで自動）
 ```
@@ -280,7 +280,7 @@ PR本文には、次を含める。
 
 ## マージ
 
-タスクブランチのPRは、`/deep-review`（対象のIssueでは`/codex-review`も）の合格後に`/pr`がSquash and mergeで`develop`へマージする。人間の確認は不要とする。
+タスクブランチのPRは、`/deep-review`（`/codex-review`も）の合格後に`/pr`がSquash and mergeで`develop`へマージする。人間の確認は不要とする。
 
 `develop`をGitHubのデフォルトブランチとし、PR本文の`Closes #<Issue番号>`によってマージ時にIssueを自動クローズする。
 

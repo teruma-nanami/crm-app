@@ -1,3 +1,7 @@
+---
+paths:
+  - "frontend/**"
+---
 # React Rules
 
 このファイルは、React・TypeScript・フロントエンド実装に関する共通ルールを定める。
