@@ -297,7 +297,7 @@ class ProductTest extends AuthTestCase
         $this->getJson('/api/products?sort=password')->assertOk();
     }
 
-    // TC-076（見積明細・受注明細の参照は #11・#12 で確認する）。ここでは増減履歴の参照を確認する
+    // TC-076（見積明細の参照は QuoteTest、受注明細の参照は #12 で確認する）。ここでは増減履歴の参照を確認する
     public function test_増減履歴がある商品は削除できず_ない商品は削除できる(): void
     {
         $this->actingAs($this->createUser(UserRole::Admin));
