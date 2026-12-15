@@ -62,10 +62,20 @@ class QuoteRepository implements QuoteRepositoryInterface
             ->get();
     }
 
+    public function lockAllByDeal(string $dealId): EloquentCollection
+    {
+        return Quote::query()
+            ->where('deal_id', $dealId)
+            ->orderBy('id')
+            ->lockForUpdate()
+            ->get();
+    }
+
     public function withDetail(Quote $quote): Quote
     {
         return $quote->load([
             'items',
+            'order',
             'deal',
             'company',
             'owner',

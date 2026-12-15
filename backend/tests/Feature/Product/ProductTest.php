@@ -375,7 +375,7 @@ class ProductTest extends AuthTestCase
         $this->assertDatabaseCount('app_notifications', 0);
     }
 
-    // TC-209（受注の部分は #12 で確認する）。同じ日に再び下回っても通知は増えない
+    // TC-209（受注の部分は Order/OrderTest で確認する）。同じ日に再び下回っても通知は増えない
     public function test_同じ日に再び発注点を下回っても通知は増えない(): void
     {
         $this->actingAs($this->createUser(UserRole::Admin));

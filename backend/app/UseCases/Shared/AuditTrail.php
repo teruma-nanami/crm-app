@@ -10,6 +10,7 @@ use App\Models\CompanySetting;
 use App\Models\Contact;
 use App\Models\Deal;
 use App\Models\Department;
+use App\Models\Order;
 use App\Models\Product;
 use App\Models\Quote;
 use App\Models\User;
@@ -49,6 +50,7 @@ class AuditTrail
         Deal::class => 'deal',
         Product::class => 'product',
         Quote::class => 'quote',
+        Order::class => 'order',
     ];
 
     public function __construct(private readonly AuditLogRepositoryInterface $logs) {}

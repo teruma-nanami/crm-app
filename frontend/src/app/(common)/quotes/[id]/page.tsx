@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Badge } from "@/components/elements/Badge";
+import { Breadcrumbs } from "@/components/elements/Breadcrumbs";
 import { Card } from "@/components/elements/Card";
 import { ListSkeleton } from "@/components/elements/list/ListSkeleton";
 import { fetchQuote } from "@/features/quotes/api/quotesServer";
@@ -49,23 +50,13 @@ async function QuoteContent({ params }: QuotePageProps) {
 
   return (
     <div className="space-y-6">
-      <nav aria-label="パンくず" className="text-sm text-zinc-500">
-        <Link
-          href={companyPath}
-          className="text-primary-600 hover:text-primary-700"
-        >
-          {quote.company.name}
-        </Link>
-        <span aria-hidden="true"> › </span>
-        <Link
-          href={dealPath}
-          className="text-primary-600 hover:text-primary-700"
-        >
-          {quote.deal.name}
-        </Link>
-        <span aria-hidden="true"> › </span>
-        <span aria-current="page">見積</span>
-      </nav>
+      <Breadcrumbs
+        items={[
+          { label: quote.company.name, href: companyPath },
+          { label: quote.deal.name, href: dealPath },
+          { label: "見積" },
+        ]}
+      />
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-3">
@@ -85,6 +76,17 @@ async function QuoteContent({ params }: QuotePageProps) {
           <p className="mt-1 text-sm text-zinc-500">
             最終更新 {formatDateTime(quote.updated_at)}
           </p>
+          {quote.order !== null && (
+            <p className="mt-1 text-sm">
+              受注{" "}
+              <Link
+                href={`/orders/${encodeURIComponent(quote.order.id)}`}
+                className="font-medium text-primary-600 hover:text-primary-700"
+              >
+                {quote.order.number}
+              </Link>
+            </p>
+          )}
         </div>
         <QuoteActions quote={quote} />
       </div>

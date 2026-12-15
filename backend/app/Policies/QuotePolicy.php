@@ -44,6 +44,11 @@ class QuotePolicy
         return $this->isManager($actor, $quote);
     }
 
+    public function order(User $actor, Quote $quote): bool
+    {
+        return $this->isManager($actor, $quote);
+    }
+
     /** PDF は閲覧できる全ロール */
     public function pdf(User $actor, Quote $quote): bool
     {

@@ -14,8 +14,6 @@ class ShowQuoteResource extends JsonResource
     use WithAbilities;
 
     /**
-     * 受注へのリンクと `can.order` は、受注の表を作る Issue（#12）で追加する。
-     *
      * @return array<string, mixed>
      */
     public function toArray(Request $request): array
@@ -66,6 +64,10 @@ class ShowQuoteResource extends JsonResource
                 'unit_price' => $item->unit_price,
                 'amount' => $item->amount,
             ])->values()->all(),
+            'order' => $quote->order === null ? null : [
+                'id' => $quote->order->id,
+                'number' => $quote->order->number,
+            ],
             'versions' => $quote->getRelation('versions')->map(fn (Quote $version): array => [
                 'id' => $version->id,
                 'number' => $version->number,
@@ -85,13 +87,14 @@ class ShowQuoteResource extends JsonResource
      */
     private function quoteAbilities(Quote $quote): array
     {
-        $can = $this->abilities($quote, ['update', 'delete', 'submit', 'revise', 'pdf']);
+        $can = $this->abilities($quote, ['update', 'delete', 'submit', 'revise', 'order', 'pdf']);
 
         $dealIsOpen = $quote->deal->isOpen();
         $can['update'] = $can['update'] && $quote->isDraft() && $dealIsOpen;
         $can['delete'] = $can['delete'] && $quote->isDraft();
         $can['submit'] = $can['submit'] && $quote->isDraft() && $dealIsOpen;
         $can['revise'] = $can['revise'] && $quote->status === QuoteStatus::Submitted && $dealIsOpen;
+        $can['order'] = $can['order'] && $quote->status === QuoteStatus::Submitted && $dealIsOpen;
 
         return $can;
     }
