@@ -11,6 +11,7 @@ use App\Models\Contact;
 use App\Models\Deal;
 use App\Models\Department;
 use App\Models\Product;
+use App\Models\Quote;
 use App\Models\User;
 use BackedEnum;
 use Carbon\CarbonInterface;
@@ -47,6 +48,7 @@ class AuditTrail
         Activity::class => 'activity',
         Deal::class => 'deal',
         Product::class => 'product',
+        Quote::class => 'quote',
     ];
 
     public function __construct(private readonly AuditLogRepositoryInterface $logs) {}
