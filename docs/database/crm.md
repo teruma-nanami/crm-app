@@ -115,7 +115,7 @@ erDiagram
 | year | smallint unsigned | NO | 発行年 |
 | last_number | int unsigned | NO | 最後に振った連番 |
 
-- 主キー：(type, year)。採番は `INSERT INTO document_sequences (type, year, last_number) VALUES (?, ?, 1) ON DUPLICATE KEY UPDATE last_number = LAST_INSERT_ID(last_number + 1)` の1文で行い、行の作成と加算を原子的に行う（年の最初の同時発行でも重複しない）。帳票の作成と同じトランザクションで実行する。
+- 主キー：(type, year)。採番は `INSERT INTO document_sequences (type, year, last_number) VALUES (?, ?, LAST_INSERT_ID(1)) ON DUPLICATE KEY UPDATE last_number = LAST_INSERT_ID(last_number + 1)` の後に `SELECT LAST_INSERT_ID()` で値を読む。行の作成と加算を原子的に行い（年の最初の同時発行でも重複しない）、VALUES 側にも `LAST_INSERT_ID(1)` を使うことで、行を新しく作った場合も同じ接続の直前の別表の AUTO_INCREMENT に影響されず 1 が返る。帳票の作成と同じトランザクションで実行する。
 - 番号は連番を4桁以上でゼロ埋めする（10,000件目以降は5桁）。
 
 ### companies
