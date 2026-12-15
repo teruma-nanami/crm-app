@@ -10,7 +10,7 @@ use Tests\Feature\ConcurrentTestCase;
 
 class ProductConcurrencyTest extends ConcurrentTestCase
 {
-    // TC-196（受注は #12 のため、入庫と棚卸しの同時実行で確認する）
+    // TC-196（入庫と棚卸しの同時実行。入庫と受注は Order/OrderConcurrencyTest で確認する）
     public function test_入庫と棚卸しを同時に行っても在庫と履歴が食い違わない(): void
     {
         $sales = User::factory()->create(['email' => 'sales@example.com', 'role' => UserRole::Sales]);
