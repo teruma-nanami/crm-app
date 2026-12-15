@@ -55,7 +55,7 @@ interface ProductRepositoryInterface
     public function paginate(array $filters, ?string $sort): LengthAwarePaginator;
 
     /**
-     * 在庫が発注点を下回っている、アーカイブされていない商品すべて（毎日の通知用）。
+     * 在庫が発注点を下回っている商品すべて（アーカイブ済みを含む）（毎日の通知用）。
      *
      * @return Collection<int, Product>
      */

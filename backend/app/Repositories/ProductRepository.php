@@ -80,7 +80,6 @@ class ProductRepository implements ProductRepositoryInterface
     public function lowStock(): Collection
     {
         return Product::query()
-            ->notArchived()
             ->whereColumn('stock_quantity', '<', 'reorder_point')
             ->orderBy('code')
             ->get();

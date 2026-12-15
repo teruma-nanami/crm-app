@@ -402,22 +402,23 @@ class ProductTest extends AuthTestCase
         $this->createUser(UserRole::Sales, 'c@example.com', isActive: false);
         $low = $this->createProduct(['code' => 'P-LOW', 'reorder_point' => 5], stock: 2);
         $this->createProduct(['code' => 'P-OK', 'reorder_point' => 5], stock: 5);
-        $this->createProduct(['code' => 'P-ARCHIVED', 'reorder_point' => 5, 'archived_at' => now()], stock: 0);
+        $archived = $this->createProduct(['code' => 'P-ARCHIVED', 'reorder_point' => 5, 'archived_at' => now()], stock: 0);
 
         $this->artisan('app:daily-notifications')->assertSuccessful();
 
         $notifications = AppNotification::query()->where('type', NotificationType::LowStock)->get();
-        $this->assertCount(4, $notifications);
+        // アーカイブ済みの商品も、発注点を下回っていれば対象（ADR 11）
+        $this->assertCount(8, $notifications);
         $this->assertEqualsCanonicalizing(
             [$admin1->id, $admin2->id, $salesA->id, $salesB->id],
-            $notifications->pluck('user_id')->all(),
+            $notifications->pluck('user_id')->unique()->values()->all(),
         );
-        $this->assertSame([$low->id], $notifications->pluck('subject_id')->unique()->values()->all());
+        $this->assertEqualsCanonicalizing([$low->id, $archived->id], $notifications->pluck('subject_id')->unique()->values()->all());
 
         // 同じ日にもう一度実行しても増えず、既読も変わらない
         $notifications->first()->update(['read_at' => now()]);
         $this->artisan('app:daily-notifications')->assertSuccessful();
-        $this->assertDatabaseCount('app_notifications', 4);
+        $this->assertDatabaseCount('app_notifications', 8);
         $this->assertSame(1, AppNotification::query()->whereNotNull('read_at')->count());
     }
 

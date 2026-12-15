@@ -127,8 +127,9 @@ export function DataTable<T>({
           <li
             key={getRowKey(row)}
             className={cn(
-              "rounded-xl border border-zinc-200 bg-white p-4 shadow-sm",
-              rowClassName?.(row),
+              "rounded-xl border border-zinc-200 p-4 shadow-sm",
+              // 背景クラスが重ならないよう、強調の指定があるときは白にしない
+              rowClassName?.(row) ?? "bg-white",
             )}
           >
             <div className="text-base font-semibold">{primary.cell(row)}</div>
